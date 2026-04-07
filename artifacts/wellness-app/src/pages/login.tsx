@@ -12,7 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Loader2 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import LoginWheel from "@/components/LoginWheel";
+import PhysicsWheel from "@/components/PhysicsWheel";
 
 const loginSchema = z.object({
   email: z.string().email("Invalid email address"),
@@ -86,7 +86,7 @@ export default function Login() {
     <div className="min-h-screen flex flex-col md:flex-row bg-background">
       {/* Wheel Section */}
       <div className="w-full md:w-1/2 flex flex-col items-center justify-center bg-gradient-to-br from-slate-900 to-slate-800 p-8 md:p-12 min-h-[360px]">
-        <LoginWheel />
+        <PhysicsWheel size={380} autoWobble={true} />
         <p style={{ color: "rgba(255,255,255,0.45)", fontSize: 12, marginTop: 20, letterSpacing: "0.12em", textTransform: "uppercase" }}>
           Drag to spin · Double-tap center to reset
         </p>

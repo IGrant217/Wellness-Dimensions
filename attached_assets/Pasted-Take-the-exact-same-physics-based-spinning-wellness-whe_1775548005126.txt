@@ -1,0 +1,156 @@
+Take the exact same physics-based spinning wellness wheel that exists on the login page and add it to the home feed page. It should be the same wheel, same physics, same feel — just embedded in the feed as a visual hero element at the top.
+
+WHERE IT GOES
+On the home feed page (artifacts/wellness-app/src/pages/Feed.tsx or Home.tsx), add the physics wheel as the FIRST element at the top of the page, above the stories row, above the posts, above everything. It sits as a hero section at the top of the feed.
+
+SHARED WHEEL COMPONENT
+Do NOT rewrite the physics wheel from scratch. Instead:
+Extract the existing login page wheel into a shared reusable component:
+artifacts/wellness-app/src/components/PhysicsWheel.tsx
+This component accepts these props:
+typescriptinterface PhysicsWheelProps {
+  size?: number           // canvas size in px, default 320
+  autoWobble?: boolean    // idle breathing animation, default true
+  showLabels?: boolean    // show dimension name text on petals, default true
+  className?: string      // wrapper class
+  style?: React.CSSProperties
+}
+Then import it in BOTH places:
+typescript// Login page
+import PhysicsWheel from '../components/PhysicsWheel'
+<PhysicsWheel size={300} autoWobble={true} showLabels={true} />
+
+// Feed/Home page
+import PhysicsWheel from '../components/PhysicsWheel'
+<PhysicsWheel size={320} autoWobble={true} showLabels={true} />
+
+FEED HERO SECTION LAYOUT
+The wheel lives inside a hero card at the top of the feed:
+┌─────────────────────────────────────┐
+│                                     │
+│         [Physics Wheel]             │
+│           320 × 320px               │
+│         centered, spinnable         │
+│                                     │
+│    8 Dimensions of Wellness         │  ← 15px bold centered #1a1a1a
+│    Maryville University             │  ← 12px gray centered
+│                                     │
+│  [ Environmental ] [ Emotional ]    │  ← dimension pill shortcuts
+│  [ Financial ] [ Social ] ...       │     horizontal scroll row
+│                                     │
+└─────────────────────────────────────┘
+Hero card styles:
+
+Background: #ffffff
+Border-radius: 16px
+Box shadow: 0 2px 16px rgba(0,0,0,0.07)
+Padding: 24px 16px 20px
+Margin-bottom: 16px
+Full width of the feed
+
+
+EXACT SAME PHYSICS
+Copy the physics config exactly from the login page wheel — do not change any values:
+typescriptconst physics = {
+  rotation: 0,
+  velocity: 0,
+  friction: 0.98,
+  minVelocity: 0.0001,
+  mass: 2.2,
+  bounceDamping: 0.35,
+  restoring: 0.0008,
+}
+Same interactions:
+
+Click and drag to spin
+Flick for momentum
+Idle breathing wobble when still
+Double-tap center to snap back upright
+Cursor changes to grab/grabbing
+Mobile touch support with passive: false
+Haptic feedback on fast flick: navigator.vibrate(8)
+Retina canvas scaling via devicePixelRatio
+Speed-based center M opacity
+Hovered petal extends outward 8px with white glow
+
+
+DIMENSION PILL ROW
+Below the wheel title, add a horizontal scrollable row of 8 colored pills — one per dimension:
+typescriptconst DIMENSIONS = [
+  { name: "Environmental", color: "#8B0000" },
+  { name: "Emotional",     color: "#C0392B" },
+  { name: "Financial",     color: "#D4820A" },
+  { name: "Social",        color: "#27825A" },
+  { name: "Belonging",     color: "#1A7A6E" },
+  { name: "Purpose",       color: "#2C3E80" },
+  { name: "Physical",      color: "#6B3080" },
+  { name: "Academic",      color: "#8E1A72" },
+]
+Each pill:
+
+Background: dimension color
+Text: white, 11px bold uppercase
+Padding: 6px 14px
+Border-radius: 999px
+No border
+Tapping a pill: console.log('Navigate to', dimension.name) — no navigation yet
+Horizontal scroll, no visible scrollbar
+Gap: 8px between pills
+
+
+FEED SCROLL BEHAVIOR
+The hero wheel section scrolls with the feed naturally — it is NOT sticky or fixed. It's just the first card in the vertical feed list.
+When the user scrolls down past the wheel the feed content appears below it normally.
+
+TWO INDEPENDENT INSTANCES
+The login wheel and the feed wheel are two separate instances of the same PhysicsWheel component. They have completely independent physics state — spinning one does not affect the other.
+Each instance:
+
+Has its own useRef for canvas
+Has its own useRef for physics state
+Has its own RAF loop that cancels on unmount
+Has its own drag state
+
+
+CLEANUP
+Make sure both instances properly clean up on unmount:
+typescriptuseEffect(() => {
+  const rafId = requestAnimationFrame(loop)
+  return () => {
+    cancelAnimationFrame(rafId)
+  }
+}, [])
+Also remove all event listeners on unmount:
+typescriptuseEffect(() => {
+  canvas.addEventListener('mousedown', onDown)
+  canvas.addEventListener('mousemove', onMove)
+  canvas.addEventListener('mouseup', onUp)
+  canvas.addEventListener('mouseleave', onUp)
+  canvas.addEventListener('touchstart', onTouchStart, { passive: false })
+  canvas.addEventListener('touchmove', onTouchMove, { passive: false })
+  canvas.addEventListener('touchend', onTouchEnd)
+
+  return () => {
+    canvas.removeEventListener('mousedown', onDown)
+    canvas.removeEventListener('mousemove', onMove)
+    canvas.removeEventListener('mouseup', onUp)
+    canvas.removeEventListener('mouseleave', onUp)
+    canvas.removeEventListener('touchstart', onTouchStart)
+    canvas.removeEventListener('touchmove', onTouchMove)
+    canvas.removeEventListener('touchend', onTouchEnd)
+  }
+}, [])
+
+WHAT NOT TO CHANGE
+
+Do NOT modify the sidebar
+Do NOT modify existing feed posts
+Do NOT modify the stories row
+Do NOT modify the floating wheel widget
+Do NOT modify the events page
+Do NOT modify the academic page
+Do NOT modify the journal themes
+Do NOT modify routing or auth
+Do NOT change the login page wheel — just refactor it to use the shared component
+Only ADD the hero wheel section at the top of the feed
+

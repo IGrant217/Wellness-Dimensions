@@ -6,7 +6,8 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
-import WheelHero from "@/components/WheelHero";
+import PhysicsWheel from "@/components/PhysicsWheel";
+import { DIMENSIONS } from "@/components/WellnessWheel";
 
 const DIMENSION_PATHS: Record<string, string> = {
   intellectual: "/academic",
@@ -34,7 +35,49 @@ export default function Feed() {
 
   return (
     <div className="max-w-2xl mx-auto">
-      <WheelHero />
+      {/* Physics Wheel Hero */}
+      <div style={{
+        background: "#ffffff",
+        borderRadius: 16,
+        boxShadow: "0 2px 16px rgba(0,0,0,0.07)",
+        padding: "24px 16px 20px",
+        marginBottom: 16,
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+      }}>
+        <PhysicsWheel size={320} autoWobble={true} style={{ filter: "drop-shadow(0 4px 24px rgba(0,0,0,0.13))" }} />
+        <p style={{ fontSize: 15, fontWeight: 700, color: "#1a1a1a", marginTop: 16, marginBottom: 2, textAlign: "center" }}>
+          8 Dimensions of Wellness
+        </p>
+        <p style={{ fontSize: 12, color: "#888", marginBottom: 14, textAlign: "center" }}>
+          Maryville University
+        </p>
+        <div style={{ display: "flex", gap: 8, overflowX: "auto", width: "100%", paddingBottom: 4, scrollbarWidth: "none" }}>
+          {DIMENSIONS.map(dim => (
+            <button
+              key={dim.name}
+              onClick={() => console.log("Navigate to", dim.name)}
+              style={{
+                background: dim.color,
+                color: "#fff",
+                border: "none",
+                borderRadius: 999,
+                padding: "6px 14px",
+                fontSize: 11,
+                fontWeight: 700,
+                letterSpacing: "0.06em",
+                textTransform: "uppercase",
+                cursor: "pointer",
+                whiteSpace: "nowrap",
+                flexShrink: 0,
+              }}
+            >
+              {dim.name}
+            </button>
+          ))}
+        </div>
+      </div>
 
       <div className="mb-8">
         <h1 className="text-3xl font-bold mb-6">Home Feed</h1>
