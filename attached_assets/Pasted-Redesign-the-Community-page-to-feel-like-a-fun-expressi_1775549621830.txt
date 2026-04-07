@@ -1,0 +1,365 @@
+Redesign the Community page to feel like a fun, expressive social platform inspired by the fictional app "The Slap" from the TV show Victorious. The Slap was a social network where students posted their feelings, moods, and random thoughts in real time — like a chaotic, colorful, emotional version of Twitter/Instagram. Make the Community page feel exactly like that but centered around the 8 Dimensions of Wellness at Maryville University.
+
+WHAT "THE SLAP" FELT LIKE
+The Slap was:
+
+Loud and expressive — big profile pictures, colorful posts, dramatic reactions
+Mood-first — every post led with how you were feeling
+Social and reactive — people responded, reacted, vibed with posts
+Chaotic but fun — no algorithm, just a raw real-time feed of student life
+Personal — you knew it was a real student posting a real feeling right now
+
+Recreate that energy but make it wellness-focused and Maryville-branded.
+
+PAGE HEADER
+┌─────────────────────────────────────────┐
+│  🎭  The Vibe          [🔔] [✏️ Post]   │
+│  What's happening at Maryville          │
+│                                         │
+│  [🔴 Live] 24 students vibing now       │
+└─────────────────────────────────────────┘
+
+Page name: "The Vibe" — 22px bold, var(--app-text)
+Subtitle: "What's happening at Maryville" — 13px var(--app-text3)
+Top right: bell icon (notifications) + red "+ Post" button
+Below header: live indicator — pulsing red dot + "X students vibing now" — random number between 18–45, updates every 30 seconds
+Header background: var(--app-card) with bottom border
+
+
+STORIES ROW — "VIBE CHECKS"
+Horizontal scroll row at top of feed, below header. Labeled "Vibe Checks":
+Each story circle:
+
+64px diameter circle
+User avatar or initials
+Colored ring around circle = their current wellness dimension color
+Username below, 10px, truncated
+First circle: special "+ Your Vibe" button — dashed red ring, red + icon inside
+
+Tapping a vibe check shows a full screen story card:
+
+Gradient background using their dimension color
+Their mood/feeling text large in center
+Their username + timestamp at top
+Dimension badge
+Dismiss by tapping anywhere
+
+
+NEW POST COMPOSER
+Floating red "+ Post" button in header opens a bottom sheet composer (80vh):
+Composer layout:
+┌─────────────────────────────────────────┐
+│  ✕                    [Post to Vibe]    │
+│                                         │
+│  [Avatar]  How are you feeling?         │
+│            ________________________     │
+│            ________________________     │
+│            ________________________     │
+│            ________________________     │
+│                                         │
+│  ┌─────────────────────────────────┐   │
+│  │  🌡️ What's your vibe right now? │   │
+│  │  [😊 Good] [😔 Stressed]        │   │
+│  │  [😤 Motivated] [😴 Tired]      │   │
+│  │  [🔥 Excited] [😌 Peaceful]     │   │
+│  │  [😤 Overwhelmed] [🤩 Inspired] │   │
+│  └─────────────────────────────────┘   │
+│                                         │
+│  ┌─────────────────────────────────┐   │
+│  │  🌀 Which dimension?            │   │
+│  │  [●Env] [●Emo] [●Fin] [●Soc]   │   │
+│  │  [●Bel] [●Pur] [●Phy] [●Aca]   │   │
+│  └─────────────────────────────────┘   │
+│                                         │
+│  [🖼️ Photo] [📍 Location] [🎵 Mood]   │
+└─────────────────────────────────────────┘
+Composer fields:
+Text input:
+
+Placeholder: "What's on your mind? How are you really doing?"
+Max 280 characters
+Character counter bottom right: "240/280" turns red under 20 chars left
+Auto-grows as user types
+
+Vibe selector (required):
+
+Label: "What's your vibe right now?"
+8 mood chips in a wrap row:
+
+😊 Good · 😔 Stressed · 😤 Motivated · 😴 Tired
+🔥 Excited · 😌 Peaceful · 😤 Overwhelmed · 🤩 Inspired
+
+
+Tapping selects one (filled background, white text)
+Selected chip uses dimension accent color if dimension also selected
+
+Dimension selector (optional):
+
+Label: "Which dimension of wellness?"
+8 colored dot pills, one per dimension
+Each pill: colored left dot + dimension name
+Tapping selects/deselects
+Can select multiple
+
+Bottom toolbar:
+
+📷 Photo — opens file picker (image preview appears above text)
+📍 Location — shows "Maryville University" auto-filled
+🎵 Now Playing — text input "What are you listening to?"
+
+Post button:
+
+"Post to Vibe" — red, full width at top right
+Disabled until text is entered
+On post: adds to top of feed, closes composer, shows toast "Your vibe is live! 🎉"
+
+
+FEED TABS
+Below the stories row, three tabs:
+[ 🔥 For You ]  [ 👥 Following ]  [ 🌀 Dimensions ]
+
+For You: algorithm-style feed (most recent + most reacted)
+Following: posts only from people you follow
+Dimensions: filter posts by wellness dimension
+
+Active tab: bold, red underline. Inactive: gray.
+
+POST CARDS
+Each post is a card in the feed. Cards feel expressive and alive:
+┌────────────────────────────────────────────┐
+│                                            │
+│  [Avatar 44px]  Maya Chen          2m ago  │
+│                 Maryville · 🌿 Physical    │
+│                                            │
+│  [Vibe chip: 🔥 Excited]                  │
+│                                            │
+│  "Finally hit the gym after 2 weeks.       │
+│   Felt impossible to start but once I      │
+│   was there I didn't want to leave.        │
+│   Movement really does fix everything 💪"  │
+│                                            │
+│  [📸 Image if attached]                    │
+│                                            │
+│  🎵 Listening to: Tyler the Creator        │
+│                                            │
+│  ─────────────────────────────────────     │
+│  [🔥 42] [💧 18] [✨ 31] [💬 7] [↗️ Share] │
+└────────────────────────────────────────────┘
+Card anatomy:
+Header row:
+
+Avatar circle (44px) — user initials or photo
+Colored ring around avatar = dimension color
+Username — 14px font-weight 600 var(--app-text)
+University tag — 12px var(--app-text3)
+Dimension badge — colored pill (dimension color bg, white text, 10px)
+Timestamp — 12px var(--app-text3) right-aligned
+
+Vibe chip:
+
+Emoji + mood word in a rounded pill
+Background: very light version of dimension color
+Sits below the header row
+
+Post text:
+
+15px var(--app-text) line-height 1.6
+Max 4 lines shown with "Read more" expand
+Highlights wellness keywords in dimension color (e.g. "gym" = Physical color)
+
+Image:
+
+Full width if attached, 200px max height, object-fit cover, border-radius 12px
+
+Now Playing:
+
+🎵 small music note + artist/song name — 12px italic var(--app-text3)
+
+Reaction bar:
+
+4 reaction types styled like The Slap's iconic reactions:
+
+ReactionEmojiMeaning🔥 Firecount"That's real"💧 Dropcount"I feel this"✨ Sparkcount"You got this"💬 ReplycountOpens comments
+
+Each reaction: emoji + count, tapping animates (scale pop + count increment)
+Already reacted: filled background in dimension color
+Share icon far right: copies post link
+
+
+DIMENSION FEED TAB
+When "Dimensions" tab is active show this layout:
+┌──────────────────────────────────────────┐
+│  Filter by Dimension                     │
+│                                          │
+│  [●All] [●Env] [●Emo] [●Fin] [●Soc]    │
+│  [●Bel] [●Pur] [●Phy] [●Aca]           │
+└──────────────────────────────────────────┘
+
+Selecting a dimension filters feed to only that dimension's posts
+Dimension header banner appears:
+
+Full width colored banner (dimension color)
+Dimension name + icon
+"X students posted about [Dimension] today"
+
+
+
+
+COMMENTS SECTION
+Tapping 💬 on a post opens a bottom sheet (70vh):
+┌────────────────────────────────────────┐
+│  Comments (7)                    ✕     │
+│                                        │
+│  [Avatar] Maya: "Same!! 💪"   2m ago  │
+│  [Avatar] Jordan: "Keep going" 5m ago │
+│                                        │
+│  ─────────────────────────────────     │
+│  [Avatar] [Type a reply...]  [Send]   │
+└────────────────────────────────────────┘
+
+Scrollable comment list
+Each comment: avatar + username + text + timestamp
+Reply input pinned to bottom
+Send button in accent color
+Comments stored in app state (persist with existing backend)
+
+
+TRENDING SECTION
+Between stories and main feed, a horizontal scroll of trending topics:
+Trending at Maryville 🔥
+[#MidtermSeason] [#GymLife] [#MentalHealthMatters] [#StudyVibes] [#SaintsPride]
+
+Each tag: gray pill, tap to filter feed by that hashtag
+Auto-generated from most used words in recent posts
+
+
+PROFILE MINI CARDS
+Right sidebar (desktop only) or accessible via swipe:
+┌─────────────────────┐
+│  Your Vibe Today    │
+│                     │
+│  [Avatar]           │
+│  Maya Chen          │
+│  🌿 Physical        │
+│                     │
+│  Posted 2 vibes     │
+│  Got 47 reactions   │
+│                     │
+│  [+ Post Your Vibe] │
+└─────────────────────┘
+
+NOTIFICATIONS
+Bell icon in header opens notification drawer:
+🔥 Jordan reacted Fire to your post
+💧 Alex felt your post about midterms
+✨ 3 people sparked your wellness post
+👥 Maya started following you
+🌀 New posts in Physical dimension
+
+Unread count badge on bell (red dot with number)
+Tap notification navigates to relevant post
+
+
+EMPTY STATE
+If feed is empty:
+        🎭
+   No vibes yet!
+   
+   Be the first to share
+   how you're doing at Maryville
+   
+   [+ Post Your First Vibe]
+
+ANIMATIONS
+
+New post appears at top of feed with slide-down + fade-in animation
+Reaction tap: emoji pops up and floats upward then fades (like confetti)
+Stories ring pulses slowly (like Instagram stories)
+Live indicator dot pulses red continuously
+Post button has a subtle bounce on first load to draw attention
+Dimension filter chips slide in from left when tab changes
+
+
+BACKEND INTEGRATION
+Connect to existing backend routes:
+typescript// Use existing feed/posts routes
+GET  /api/feed          → fetch posts
+POST /api/feed          → create post (add vibe + dimension fields)
+POST /api/feed/:id/react → toggle reaction
+GET  /api/feed/:id/comments → get comments
+POST /api/feed/:id/comments → add comment
+Add these fields to the post creation body:
+typescript{
+  content: string         // post text (existing)
+  vibe: string           // mood: "excited" | "stressed" | etc
+  dimensions: string[]   // ["Physical", "Emotional"]
+  nowPlaying?: string    // song/artist
+  location?: string      // "Maryville University"
+  imageUrl?: string      // attached photo
+}
+
+SAMPLE POSTS (seed data for empty state)
+typescriptconst samplePosts = [
+  {
+    user: "Maya Chen",
+    university: "Maryville University",
+    vibe: "🔥 Excited",
+    dimension: "Physical",
+    content: "Finally hit the gym after 2 weeks. Movement really does fix everything 💪",
+    reactions: { fire: 42, drop: 18, spark: 31 },
+    comments: 7,
+    time: "2m ago"
+  },
+  {
+    user: "Jordan Lee",
+    university: "Maryville University",
+    vibe: "😔 Stressed",
+    dimension: "Academic",
+    content: "3 papers due this week. Why did I think 18 credit hours was a good idea 😅 Send help",
+    reactions: { fire: 28, drop: 64, spark: 15 },
+    comments: 12,
+    time: "8m ago"
+  },
+  {
+    user: "Alex Rivera",
+    university: "Maryville University",
+    vibe: "😌 Peaceful",
+    dimension: "Emotional",
+    content: "Sat outside by the fountain for 20 minutes today. No phone, no music. Just breathed. Highly recommend.",
+    reactions: { fire: 55, drop: 33, spark: 88 },
+    comments: 4,
+    time: "15m ago"
+  },
+  {
+    user: "Sam Park",
+    university: "Maryville University",
+    vibe: "🤩 Inspired",
+    dimension: "Purpose",
+    content: "Just came from the leadership workshop and I feel like a completely different person. Dr. Williams said something that hit different: your values are your compass 🧭",
+    reactions: { fire: 71, drop: 22, spark: 94 },
+    comments: 18,
+    time: "32m ago"
+  },
+  {
+    user: "Riley Thompson",
+    university: "Maryville University",
+    vibe: "😊 Good",
+    dimension: "Social",
+    content: "Made 3 new friends at the spring mixer tonight. This is what college is supposed to feel like 🌟",
+    reactions: { fire: 38, drop: 12, spark: 56 },
+    comments: 9,
+    time: "1h ago"
+  }
+]
+
+WHAT NOT TO CHANGE
+
+Do NOT modify the sidebar structure
+Do NOT modify routing or auth
+Do NOT modify the Events page
+Do NOT modify the Academic page
+Do NOT modify the Journal page
+Do NOT modify the wellness wheel components
+Do NOT modify the theme system
+Do NOT change the bottom navigation
+All existing backend routes stay as-is — only ADD the new vibe/dimension fields
