@@ -86,6 +86,7 @@ export default function Login() {
       {/* Animated Wheel Section */}
       <div className="w-full md:w-1/2 flex items-center justify-center bg-sidebar/50 p-8">
         <div className="relative w-64 h-64 md:w-96 md:h-96 animate-spin-in">
+          <div style={{ animation: 'slowSpin 20s linear infinite', transformOrigin: 'center center', width: '100%', height: '100%' }}>
           <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-xl">
             {/* Wheel segments defined manually for pure CSS animation without complex component */}
             <path d="M50 50 L50 0 A50 50 0 0 1 85.35 14.64 Z" fill="#4CAF50" />
@@ -98,6 +99,7 @@ export default function Login() {
             <path d="M50 50 L14.64 14.64 A50 50 0 0 1 50 0 Z" fill="#3F51B5" />
             <circle cx="50" cy="50" r="15" fill="white" />
           </svg>
+          </div>
         </div>
         <style dangerouslySetInnerHTML={{__html: `
           @keyframes spin-in {
@@ -110,6 +112,10 @@ export default function Login() {
             100% { transform: translateY(0); opacity: 1; }
           }
           .animate-fade-in-up { animation: fade-in-up 0.8s ease-out 0.5s both; opacity: 0; }
+          @keyframes slowSpin {
+            from { transform: rotate(0deg); }
+            to   { transform: rotate(360deg); }
+          }
         `}} />
       </div>
 
