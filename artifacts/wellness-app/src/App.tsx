@@ -3,8 +3,8 @@ import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { setAuthTokenGetter } from "@workspace/api-client-react";
-import { getToken } from "@/lib/auth";
+import { setAuthTokenGetter, ApiError } from "@workspace/api-client-react";
+import { getToken, removeToken, removeUser } from "@/lib/auth";
 
 import Layout from "@/components/layout";
 import Login from "@/pages/login";
@@ -20,7 +20,40 @@ import Profile from "@/pages/profile";
 import NotFound from "@/pages/not-found";
 import DimensionPage from "@/pages/dimension";
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: (failureCount, error) => {
+        if (error instanceof ApiError && error.status === 401) return false;
+        return failureCount < 2;
+      },
+    },
+    mutations: {
+      onError: (error) => {
+        if (error instanceof ApiError && error.status === 401) {
+          removeToken();
+          removeUser();
+          queryClient.clear();
+          window.location.replace("/login");
+        }
+      },
+    },
+  },
+});
+
+queryClient.getQueryCache().subscribe((event) => {
+  if (
+    event.type === "updated" &&
+    event.action.type === "error" &&
+    event.action.error instanceof ApiError &&
+    event.action.error.status === 401
+  ) {
+    removeToken();
+    removeUser();
+    queryClient.clear();
+    window.location.replace("/login");
+  }
+});
 
 setAuthTokenGetter(() => {
   return getToken();

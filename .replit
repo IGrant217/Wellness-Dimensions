@@ -28,6 +28,7 @@ timeoutMs = 20000
 [userenv]
 
 [userenv.shared]
+JWT_SECRET = "8896df55a8753c7a5289523534fcc6415007bfbbeb7b74248e907bfdb2135174"
 
 [nix]
 channel = "stable-25_05"
