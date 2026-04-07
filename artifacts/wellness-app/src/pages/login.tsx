@@ -1,4 +1,5 @@
 import { useState } from "react";
+import wheelImg from "@assets/8-Dimensions-of-Wellness-01-scaled_1775547165776.png";
 import { useLocation } from "wouter";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -87,18 +88,7 @@ export default function Login() {
       <div className="w-full md:w-1/2 flex items-center justify-center bg-sidebar/50 p-8">
         <div className="relative w-64 h-64 md:w-96 md:h-96 animate-spin-in">
           <div style={{ animation: 'slowSpin 20s linear infinite', transformOrigin: 'center center', width: '100%', height: '100%' }}>
-          <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-xl">
-            {/* Wheel segments defined manually for pure CSS animation without complex component */}
-            <path d="M50 50 L50 0 A50 50 0 0 1 85.35 14.64 Z" fill="#4CAF50" />
-            <path d="M50 50 L85.35 14.64 A50 50 0 0 1 100 50 Z" fill="#FFC107" />
-            <path d="M50 50 L100 50 A50 50 0 0 1 85.35 85.35 Z" fill="#E91E63" />
-            <path d="M50 50 L85.35 85.35 A50 50 0 0 1 50 100 Z" fill="#2196F3" />
-            <path d="M50 50 L50 100 A50 50 0 0 1 14.64 85.35 Z" fill="#9C27B0" />
-            <path d="M50 50 L14.64 85.35 A50 50 0 0 1 0 50 Z" fill="#009688" />
-            <path d="M50 50 L0 50 A50 50 0 0 1 14.64 14.64 Z" fill="#FF5722" />
-            <path d="M50 50 L14.64 14.64 A50 50 0 0 1 50 0 Z" fill="#3F51B5" />
-            <circle cx="50" cy="50" r="15" fill="white" />
-          </svg>
+            <img src={wheelImg} alt="8 Dimensions of Wellness" className="w-full h-full drop-shadow-xl" />
           </div>
         </div>
         <style dangerouslySetInnerHTML={{__html: `
