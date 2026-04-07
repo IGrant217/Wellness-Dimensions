@@ -1,0 +1,182 @@
+Your Events page is already looking great! Here's the prompt to make it match that exact UI:
+
+PASTE INTO REPLIT AGENT:
+
+Update the Events page UI to match this exact design. Keep all existing functionality (RSVP, search, filters, API calls) — only update the visual styling and layout.
+Page Header
+
+Title: "All events at Maryville University" — 13px gray, left-aligned at top
+Top right: live status indicator (green dot + "Live" or amber dot + "Sample") + red Refresh button
+Tab switcher below header: two full-width tabs side by side
+
+Left tab: "All Events" — white background when active, light gray when inactive
+Right tab: "Saved (0)" — shows count of saved events
+Tabs have a thin border, no border radius, full width split 50/50
+Active tab: bold black text, white background
+Inactive tab: gray text, light gray background
+
+
+
+Search Bar
+
+Full width, light gray background #f5f5f5
+Rounded corners, 12px border radius
+🔍 magnifying glass icon on the left inside the input
+Placeholder: "Search all Maryville events..."
+No visible border — blends into page background
+Clear × button appears when text is entered
+
+Dimension Filter Pills (Row 1)
+Horizontal scrollable row, no scrollbar visible:
+
+Pills: Environmental · Emotional · Financial · Social · Belonging · Purpose · Physical · Academic
+Each pill: white background, colored border matching dimension color, colored text matching dimension color
+Active pill: filled with dimension color, white text
+Pill shape: fully rounded (border-radius 999px)
+Font size: 13px
+Padding: 5px 14px
+Gap between pills: 8px
+
+Time/Type Filter Pills (Row 2)
+Same pill style but gray border and gray text when inactive:
+
+Today · Tomorrow · This Week · This Weekend · This Month · Free · In-Person · Virtual · Student Orgs · University Events
+Right side of this row: show active filter count as a number (e.g. "0") in gray
+
+Recommended for You Section
+
+Title: "Recommended for You" — 16px bold black, left-aligned
+Subtitle: "Based on your wellness goals" — 12px gray, left-aligned
+"See All" link — right-aligned, red #c0392b, 13px
+Horizontal scrollable row of compact cards below:
+
+Card width: 160px, height auto
+Colored rectangle top: 100px tall, solid dimension color (no image needed)
+Card background: white
+Card border-radius: 10px
+Below the color band:
+
+Event title: 13px bold, max 2 lines, ellipsis overflow
+Date/time: 11px gray (e.g. "Fri · 10:00 AM")
+
+
+Cards have a subtle shadow: 0 2px 8px rgba(0,0,0,0.08)
+Gap between cards: 12px
+No visible scrollbar
+
+
+
+Main Event Cards Grid
+Three-column grid on desktop, single column on mobile (under 640px):
+
+Card border-radius: 12px
+White background
+Subtle shadow: 0 2px 12px rgba(0,0,0,0.08)
+No border
+
+Card anatomy (top to bottom):
+Top color band:
+
+Height: 140px
+If event has imagePath: show image, object-fit cover
+If no image: solid fill using dimension color
+
+Environmental #8B0000
+Emotional #C0392B
+Financial #D4820A
+Social #27825A
+Belonging #1A7A6E
+Purpose #2C3E80
+Physical #6B3080
+Academic #8E1A72
+General #888888
+
+
+
+Badge row (overlapping bottom of color band OR just below it):
+
+Dimension badge: colored pill, white text, 11px bold, fully rounded
+
+Background = dimension color
+
+
+Date badge: gray pill, dark text, 11px
+
+Format: "Fri, Apr 10 · 10:00 AM"
+
+
+Badges sit on the same row with 6px gap
+Margin-top: 10px from color band
+
+Card body:
+
+Padding: 12px 14px
+Event title: 16px, font-weight 600, color #1a1a1a, margin-bottom 4px
+"Hosted by: [Org Name]" — 12px, color #888
+📍 Location — 12px, color #888, margin-top 2px
+Source badge row (small, below location):
+
+Local events: small red pill "MU WELLNESS" 9px
+GetInvolvedMU events: small blue pill "GETINVOLVEDMU" 9px
+
+
+
+Card footer:
+
+Border-top: 1px solid #f0f0f0
+Padding-top: 10px
+Left side: heart icon + "Save" text — gray when unsaved, red #c0392b when saved
+Right side: "Details →" — red #c0392b, 13px, font-weight 500
+Both are buttons with no background, no border
+
+Ask About Events Button
+
+Fixed position, bottom-right of screen
+Above the wellness wheel widget
+White circular button with shadow
+Icon: chat bubble with sparkle ✨
+Label below: "Ask about events" — 10px gray
+On click: opens a bottom drawer (slides up from bottom, 65% screen height)
+Drawer has a gray handle bar at top center
+Inside drawer:
+
+Title: "Find Your Event" 16px bold
+Subtitle: "Ask me what's happening on campus" 12px gray
+Chat interface: assistant bubbles left-aligned gray, user bubbles right-aligned red
+Text input at bottom + red send button
+Pre-loaded suggestion chips: "Today's events" · "Free events" · "Wellness events" · "Recommend something"
+
+
+
+Empty State
+When no events match filters:
+
+Centered illustration area (use a simple colored circle or emoji)
+Text: "No events found" — 16px gray
+Subtext: "Try adjusting your filters" — 13px lighter gray
+"Clear filters" button in red
+
+Loading State
+While fetching:
+
+Show 6 skeleton cards in the same 3-column grid
+Each skeleton: gray rounded rectangle 240px tall
+Animated shimmer effect: background: linear-gradient(90deg, #f0f0f0 25%, #e8e8e8 50%, #f0f0f0 75%) with background-size 200% and keyframe animation shifting position
+
+Responsive Behavior
+
+Desktop (over 768px): 3-column card grid
+Tablet (640px–768px): 2-column card grid
+Mobile (under 640px): 1-column card grid, full-width cards
+Filter pill rows always horizontally scrollable on all screen sizes
+Recommended row always horizontally scrollable on all screen sizes
+
+Colors Reference
+Primary red: #c0392b
+Page background: #fafaf8
+Card background: #ffffff
+Gray text: #888888
+Dark text: #1a1a1a
+Border light: #f0f0f0
+Pill border inactive: #dddddd
+Do not change any backend code, API calls, routing, authentication, sidebar, social feed, or wellness wheel. Only update the visual UI of the Events page.
