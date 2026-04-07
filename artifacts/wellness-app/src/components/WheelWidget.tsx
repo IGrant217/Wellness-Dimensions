@@ -73,34 +73,29 @@ function drawLabel(
   ctx: CanvasRenderingContext2D,
   direction: number,
   name: string,
-  wheelSize: number,
+  _wheelSize: number,
 ) {
-  const dist = PETAL_LEN * 0.62;
+  // Place label at 72% of petal length — further from center gives more spacing
+  const dist = PETAL_LEN * 0.72;
   const lx = CX + dist * Math.cos(direction);
   const ly = CY + dist * Math.sin(direction);
 
   ctx.save();
   ctx.translate(lx, ly);
 
-  let angle = direction % (Math.PI * 2);
-  if (angle < 0) angle += Math.PI * 2;
-
-  let rot = angle;
-  if (angle > Math.PI / 2 && angle < Math.PI * 1.5) {
-    rot = angle + Math.PI;
-  }
+  // Flip text so it never renders upside-down: if petal points left, add 180°
+  let rot = direction;
+  if (Math.cos(direction) < -0.05) rot += Math.PI;
   ctx.rotate(rot);
 
-  ctx.shadowColor   = "rgba(0,0,0,0.65)";
-  ctx.shadowBlur    = 5;
+  ctx.shadowColor   = "rgba(0,0,0,0.7)";
+  ctx.shadowBlur    = 6;
   ctx.shadowOffsetX = 0;
   ctx.shadowOffsetY = 0;
   ctx.fillStyle     = "#ffffff";
-
-  const fontSize = Math.max(10, Math.round(12 * (wheelSize / 460)));
-  ctx.font        = `700 ${fontSize}px system-ui, sans-serif`;
-  ctx.textAlign    = "center";
-  ctx.textBaseline = "middle";
+  ctx.font          = "700 10px system-ui, sans-serif";
+  ctx.textAlign     = "center";
+  ctx.textBaseline  = "middle";
 
   ctx.fillText(name.toUpperCase(), 0, 0);
 
@@ -185,7 +180,7 @@ function hitTest(mx: number, my: number, rotation: number): number {
     const perp     = Math.abs(-dx * Math.sin(petalDir) + dy * Math.cos(petalDir));
     const widthAtDist = PETAL_HW * (1 - (along / (PETAL_LEN + 22)) * 0.65);
 
-    if (along > 62 && along < PETAL_LEN + 30 && perp < widthAtDist * 1.1) {
+    if (along > 58 && along < PETAL_LEN + 30 && perp < widthAtDist * 1.35) {
       return i;
     }
   }
@@ -376,7 +371,7 @@ export function WheelWidget() {
 
       const a  = getAngle(e.clientX, e.clientY);
       const da = angleDiff(a, p.lastAngle);
-      if (Math.abs(da) > 0.002) p.dragMoved = true;
+      if (Math.abs(da) > 0.008) p.dragMoved = true;
       const now = performance.now();
       p.dragHistory.push({ delta: da, time: now });
       if (p.dragHistory.length > 6) p.dragHistory.shift();
@@ -431,7 +426,7 @@ export function WheelWidget() {
       const p  = physicsRef.current;
       const a  = getAngle(e.touches[0].clientX, e.touches[0].clientY);
       const da = angleDiff(a, p.lastAngle);
-      if (Math.abs(da) > 0.002) p.dragMoved = true;
+      if (Math.abs(da) > 0.008) p.dragMoved = true;
       const now = performance.now();
       p.dragHistory.push({ delta: da, time: now });
       if (p.dragHistory.length > 6) p.dragHistory.shift();
