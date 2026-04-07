@@ -1,6 +1,13 @@
 import { useState, useEffect, useRef } from "react";
 import { Loader2, BookOpen, ExternalLink, Plus, X, Star, Clock, Play, Pause, Square } from "lucide-react";
-import { useGetDimensionScores, useLogDimensionScore, getGetDimensionScoresQueryKey } from "@workspace/api-client-react";
+import {
+  useGetDimensionScores, useLogDimensionScore, getGetDimensionScoresQueryKey,
+  useGetAcademicResources, useGetDeadlines, useCreateDeadline, useDeleteDeadline,
+  useGetClasses, useCreateClass, useDeleteClass,
+  useGetStudySessions, useGetAcademicStats, useCreateStudySession,
+  getGetDeadlinesQueryKey, getGetClassesQueryKey, getGetStudySessionsQueryKey, getGetAcademicStatsQueryKey,
+  type ClassItem,
+} from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -12,21 +19,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
-import {
-  useDeadlines, useCreateDeadline, useDeleteDeadline,
-  useClasses, useCreateClass, useDeleteClass,
-  useStudySessions, useAcademicStats, useCreateStudySession,
-} from "@/hooks/use-academic";
-import type { ClassItem } from "@/hooks/use-academic";
-
-// ─── Quick Access Links ───────────────────────────────────────────────────────
-
-const QUICK_ACCESS = [
-  { icon: "📖", title: "Canvas", subtitle: "Coursework & assignments", url: "https://canvas.maryville.edu" },
-  { icon: "🌐", title: "Tutor.com", subtitle: "24/7 academic support", url: "https://tutor.com" },
-  { icon: "👥", title: "Get Involved", subtitle: "Clubs & organizations", url: "https://getinvolvedmu.maryville.edu" },
-  { icon: "🔒", title: "Okta Login", subtitle: "Single sign-on portal", url: "https://maryville.okta.com" },
-];
 
 const WEEK_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 const TIME_SLOTS = ["08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00"];
@@ -35,11 +27,11 @@ const CLASS_COLORS = ["#C8102E", "#374151", "#2196F3", "#4CAF50", "#9C27B0", "#F
 type Tab = "overview" | "classes" | "study";
 type ClassView = "week" | "list";
 
-// ─── OVERVIEW TAB ────────────────────────────────────────────────────────────
-
 function OverviewTab() {
   const { toast } = useToast();
-  const { data: deadlines, isLoading } = useDeadlines();
+  const queryClient = useQueryClient();
+  const { data: resources, isLoading: resourcesLoading } = useGetAcademicResources();
+  const { data: deadlines, isLoading: deadlinesLoading } = useGetDeadlines();
   const createDeadline = useCreateDeadline();
   const deleteDeadline = useDeleteDeadline();
   const [open, setOpen] = useState(false);
@@ -57,41 +49,54 @@ function OverviewTab() {
       toast({ title: "Please fill in all fields", variant: "destructive" });
       return;
     }
-    createDeadline.mutate(form, {
-      onSuccess: () => { toast({ title: "Deadline added!" }); setOpen(false); setForm({ assignmentName: "", courseCode: "", dueDate: "" }); },
+    createDeadline.mutate({ data: form }, {
+      onSuccess: () => {
+        toast({ title: "Deadline added!" });
+        queryClient.invalidateQueries({ queryKey: getGetDeadlinesQueryKey() });
+        setOpen(false);
+        setForm({ assignmentName: "", courseCode: "", dueDate: "" });
+      },
+    });
+  };
+
+  const handleDelete = (id: number) => {
+    deleteDeadline.mutate({ id }, {
+      onSuccess: () => queryClient.invalidateQueries({ queryKey: getGetDeadlinesQueryKey() }),
     });
   };
 
   return (
     <div className="space-y-8">
-      {/* Quick Access */}
       <div>
         <h2 className="text-lg font-bold mb-4">Quick Access</h2>
-        <div className="grid grid-cols-2 gap-3">
-          {QUICK_ACCESS.map(link => (
-            <a
-              key={link.title}
-              href={link.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-3 bg-white rounded-xl p-4 border border-rose-100 hover:shadow-md hover:border-primary/30 transition-all group"
-            >
-              <div className="w-10 h-10 rounded-lg bg-rose-50 flex items-center justify-center text-xl shrink-0">
-                {link.icon}
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-1">
-                  <p className="font-bold text-sm truncate">{link.title}</p>
-                  <ExternalLink className="w-3 h-3 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
+        {resourcesLoading ? (
+          <div className="flex justify-center py-4"><Loader2 className="animate-spin w-6 h-6 text-muted-foreground" /></div>
+        ) : (
+          <div className="grid grid-cols-2 gap-3">
+            {resources?.map(link => (
+              <a
+                key={link.title}
+                href={link.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-3 bg-white rounded-xl p-4 border border-rose-100 hover:shadow-md hover:border-primary/30 transition-all group"
+              >
+                <div className="w-10 h-10 rounded-lg bg-rose-50 flex items-center justify-center text-xl shrink-0">
+                  {link.icon}
                 </div>
-                <p className="text-xs text-muted-foreground truncate">{link.subtitle}</p>
-              </div>
-            </a>
-          ))}
-        </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-1">
+                    <p className="font-bold text-sm truncate">{link.title}</p>
+                    <ExternalLink className="w-3 h-3 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
+                  </div>
+                  <p className="text-xs text-muted-foreground truncate">{link.subtitle}</p>
+                </div>
+              </a>
+            ))}
+          </div>
+        )}
       </div>
 
-      {/* Academic Stress Tracker */}
       <div>
         <div className="flex items-center justify-between mb-3">
           <div>
@@ -132,7 +137,7 @@ function OverviewTab() {
           <p className="text-sm mt-1">{stressLevel.msg}</p>
         </div>
 
-        {isLoading ? (
+        {deadlinesLoading ? (
           <div className="flex justify-center py-6"><Loader2 className="animate-spin w-6 h-6 text-muted-foreground" /></div>
         ) : deadlines && deadlines.length > 0 ? (
           <div className="space-y-2">
@@ -152,7 +157,7 @@ function OverviewTab() {
                         {daysLeft < 0 ? `Overdue by ${Math.abs(daysLeft)}d` : `Due in ${daysLeft}d`}
                       </Badge>
                     </div>
-                    <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-destructive" onClick={() => deleteDeadline.mutate(d.id)}>
+                    <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-destructive" onClick={() => handleDelete(d.id)}>
                       <X className="w-4 h-4" />
                     </Button>
                   </div>
@@ -165,7 +170,6 @@ function OverviewTab() {
         )}
       </div>
 
-      {/* 30-Day Academic Wellness Chart */}
       <AcademicChart />
     </div>
   );
@@ -235,11 +239,10 @@ function AcademicChart() {
   );
 }
 
-// ─── CLASSES TAB ─────────────────────────────────────────────────────────────
-
 function ClassesTab() {
   const { toast } = useToast();
-  const { data: classes, isLoading } = useClasses();
+  const queryClient = useQueryClient();
+  const { data: classes, isLoading } = useGetClasses();
   const createClass = useCreateClass();
   const deleteClass = useDeleteClass();
   const [view, setView] = useState<ClassView>("week");
@@ -259,10 +262,11 @@ function ClassesTab() {
       return;
     }
     createClass.mutate(
-      { ...form, days: form.days.join(",") },
+      { data: { courseName: form.courseName, courseCode: form.courseCode, room: form.room, days: form.days.join(","), startTime: form.startTime, endTime: form.endTime, color: form.color } },
       {
         onSuccess: () => {
           toast({ title: "Class added!" });
+          queryClient.invalidateQueries({ queryKey: getGetClassesQueryKey() });
           setOpen(false);
           setForm({ courseName: "", courseCode: "", room: "", days: [], startTime: "09:00", endTime: "10:00", color: "#C8102E" });
         },
@@ -270,17 +274,16 @@ function ClassesTab() {
     );
   };
 
+  const handleDeleteClass = (id: number) => {
+    deleteClass.mutate({ id }, {
+      onSuccess: () => queryClient.invalidateQueries({ queryKey: getGetClassesQueryKey() }),
+    });
+  };
+
   const getClassForSlot = (day: string, time: string, cls: ClassItem) => {
     const days = cls.days.split(",");
     if (!days.includes(day)) return false;
     return cls.startTime === time;
-  };
-
-  const timeToRow = (time: string) => TIME_SLOTS.indexOf(time);
-  const spanRows = (start: string, end: string) => {
-    const s = timeToRow(start);
-    const e = TIME_SLOTS.findIndex(t => t >= end);
-    return Math.max(1, e - s);
   };
 
   return (
@@ -317,8 +320,8 @@ function ClassesTab() {
                     {[["M", "Monday"], ["T", "Tuesday"], ["W", "Wednesday"], ["Th", "Thursday"], ["F", "Friday"]].map(([abbr, full]) => (
                       <button
                         key={full}
-                        onClick={() => toggleDay(full)}
-                        className={`px-2.5 py-1 rounded-md text-xs font-medium border transition-colors ${form.days.includes(full) ? "bg-primary text-white border-primary" : "bg-white text-muted-foreground border-border"}`}
+                        onClick={() => toggleDay(full!)}
+                        className={`px-2.5 py-1 rounded-md text-xs font-medium border transition-colors ${form.days.includes(full!) ? "bg-primary text-white border-primary" : "bg-white text-muted-foreground border-border"}`}
                       >{abbr}</button>
                     ))}
                   </div>
@@ -368,10 +371,7 @@ function ClassesTab() {
                       {cls && (
                         <div
                           className="absolute inset-0.5 rounded-md flex flex-col justify-center px-2 text-white overflow-hidden"
-                          style={{
-                            backgroundColor: cls.color,
-                            minHeight: `${spanRows(cls.startTime, cls.endTime) * 52}px`,
-                          }}
+                          style={{ backgroundColor: cls.color }}
                         >
                           <p className="font-bold text-xs leading-tight truncate">{cls.courseCode}</p>
                           <p className="text-[10px] opacity-80 truncate">{cls.room}</p>
@@ -396,7 +396,7 @@ function ClassesTab() {
                   <p className="text-xs text-muted-foreground">{cls.days.replace(/,/g, ", ")} · {cls.startTime}–{cls.endTime} · {cls.room}</p>
                 </div>
               </div>
-              <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-destructive" onClick={() => deleteClass.mutate(cls.id)}>
+              <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-destructive" onClick={() => handleDeleteClass(cls.id)}>
                 <X className="w-4 h-4" />
               </Button>
             </div>
@@ -407,12 +407,11 @@ function ClassesTab() {
   );
 }
 
-// ─── STUDY TRACKER TAB ───────────────────────────────────────────────────────
-
 function StudyTrackerTab() {
   const { toast } = useToast();
-  const { data: sessions, isLoading: sessionsLoading } = useStudySessions();
-  const { data: stats, isLoading: statsLoading } = useAcademicStats();
+  const queryClient = useQueryClient();
+  const { data: sessions, isLoading: sessionsLoading } = useGetStudySessions();
+  const { data: stats, isLoading: statsLoading } = useGetAcademicStats();
   const createSession = useCreateStudySession();
 
   const [running, setRunning] = useState(false);
@@ -446,9 +445,11 @@ function StudyTrackerTab() {
       return;
     }
     const durationMinutes = Math.max(1, Math.round(elapsed / 60));
-    createSession.mutate({ subject, durationMinutes, focusRating, sessionType: "Solo Study" }, {
+    createSession.mutate({ data: { subject, durationMinutes, focusRating } }, {
       onSuccess: () => {
         toast({ title: "Study session saved!" });
+        queryClient.invalidateQueries({ queryKey: getGetStudySessionsQueryKey() });
+        queryClient.invalidateQueries({ queryKey: getGetAcademicStatsQueryKey() });
         setShowRating(false);
         setElapsed(0);
         setFocusRating(0);
@@ -469,7 +470,6 @@ function StudyTrackerTab() {
 
   return (
     <div className="space-y-6">
-      {/* Stats Row */}
       <div className="grid grid-cols-3 gap-3">
         {statsLoading ? (
           <div className="col-span-3 flex justify-center py-4"><Loader2 className="animate-spin w-6 h-6 text-primary" /></div>
@@ -500,7 +500,6 @@ function StudyTrackerTab() {
         )}
       </div>
 
-      {/* Timer */}
       <Card>
         <CardContent className="pt-8 pb-6 flex flex-col items-center gap-4">
           <div className="text-6xl font-black text-primary tabular-nums">
@@ -550,7 +549,6 @@ function StudyTrackerTab() {
         </CardContent>
       </Card>
 
-      {/* Recent Sessions */}
       <div>
         <h3 className="font-bold mb-3">Recent Sessions</h3>
         {sessionsLoading ? (
@@ -581,8 +579,6 @@ function StudyTrackerTab() {
   );
 }
 
-// ─── MAIN PAGE ────────────────────────────────────────────────────────────────
-
 export default function Academic() {
   const [tab, setTab] = useState<Tab>("overview");
 
@@ -602,7 +598,6 @@ export default function Academic() {
         <p className="text-muted-foreground mt-1">Grow your mind, manage your studies, and track your progress.</p>
       </div>
 
-      {/* Tab Bar */}
       <div className="flex gap-2 mb-6 bg-muted/50 p-1 rounded-xl">
         {tabs.map(t => (
           <button

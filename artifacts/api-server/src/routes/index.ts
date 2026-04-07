@@ -10,6 +10,7 @@ import eventsRouter from "./events";
 import rewardsRouter from "./rewards";
 import communityRouter from "./community";
 import academicRouter from "./academic";
+import dimensionsRouter from "./dimensions";
 
 const router: IRouter = Router();
 
@@ -24,5 +25,6 @@ router.use(eventsRouter);
 router.use(rewardsRouter);
 router.use(communityRouter);
 router.use(academicRouter);
+router.use(dimensionsRouter);
 
 export default router;

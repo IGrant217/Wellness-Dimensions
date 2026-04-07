@@ -3,11 +3,20 @@ import { db } from "@workspace/db";
 import { deadlinesTable, classesTable, studySessionsTable } from "@workspace/db";
 import { requireAuth, type AuthRequest } from "../lib/auth";
 import { eq, and, desc } from "drizzle-orm";
-import type { Response } from "express";
+import type { Response, Request } from "express";
 
 const router: IRouter = Router();
 
-// ─── DEADLINES ──────────────────────────────────────────────────────────────
+const ACADEMIC_RESOURCES = [
+  { icon: "📖", title: "Canvas", subtitle: "Coursework & assignments", url: "https://community.maryville.edu/s/topic/0TO8X000000KAHvWAO/canvas" },
+  { icon: "🌐", title: "Tutor.com", subtitle: "24/7 academic support", url: "https://leo.tutor.com/auth/login" },
+  { icon: "👥", title: "Get Involved", subtitle: "Clubs & organizations", url: "https://getinvolvedmu.maryville.edu/" },
+  { icon: "🔒", title: "Okta Login", subtitle: "Single sign-on portal", url: "https://maryville.okta.com/" },
+];
+
+router.get("/academic/resources", requireAuth, (_req: Request, res: Response) => {
+  res.json(ACADEMIC_RESOURCES);
+});
 
 router.get("/academic/deadlines", requireAuth, async (req: AuthRequest, res: Response) => {
   const userId = req.user!.userId;
@@ -34,10 +43,8 @@ router.delete("/academic/deadlines/:id", requireAuth, async (req: AuthRequest, r
   const userId = req.user!.userId;
   const id = Number(req.params["id"]);
   await db.delete(deadlinesTable).where(and(eq(deadlinesTable.id, id), eq(deadlinesTable.userId, userId)));
-  res.json({ deleted: true });
+  res.sendStatus(204);
 });
-
-// ─── CLASSES ─────────────────────────────────────────────────────────────────
 
 router.get("/academic/classes", requireAuth, async (req: AuthRequest, res: Response) => {
   const userId = req.user!.userId;
@@ -67,34 +74,12 @@ router.post("/academic/classes", requireAuth, async (req: AuthRequest, res: Resp
   res.status(201).json(row);
 });
 
-router.put("/academic/classes/:id", requireAuth, async (req: AuthRequest, res: Response) => {
-  const userId = req.user!.userId;
-  const id = Number(req.params["id"]);
-  const { courseName, courseCode, room, days, startTime, endTime, color } = req.body as Partial<{
-    courseName: string;
-    courseCode: string;
-    room: string;
-    days: string;
-    startTime: string;
-    endTime: string;
-    color: string;
-  }>;
-  const [row] = await db.update(classesTable)
-    .set({ courseName, courseCode, room, days, startTime, endTime, color })
-    .where(and(eq(classesTable.id, id), eq(classesTable.userId, userId)))
-    .returning();
-  if (!row) { res.status(404).json({ error: "Class not found" }); return; }
-  res.json(row);
-});
-
 router.delete("/academic/classes/:id", requireAuth, async (req: AuthRequest, res: Response) => {
   const userId = req.user!.userId;
   const id = Number(req.params["id"]);
   await db.delete(classesTable).where(and(eq(classesTable.id, id), eq(classesTable.userId, userId)));
-  res.json({ deleted: true });
+  res.sendStatus(204);
 });
-
-// ─── STUDY SESSIONS ──────────────────────────────────────────────────────────
 
 router.get("/academic/study-sessions", requireAuth, async (req: AuthRequest, res: Response) => {
   const userId = req.user!.userId;
@@ -126,17 +111,12 @@ router.post("/academic/study-sessions", requireAuth, async (req: AuthRequest, re
   res.status(201).json(row);
 });
 
-// ─── STATS ───────────────────────────────────────────────────────────────────
-
 router.get("/academic/stats", requireAuth, async (req: AuthRequest, res: Response) => {
   const userId = req.user!.userId;
-
   const oneWeekAgo = new Date();
   oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
 
-  const sessions = await db.select().from(studySessionsTable)
-    .where(eq(studySessionsTable.userId, userId));
-
+  const sessions = await db.select().from(studySessionsTable).where(eq(studySessionsTable.userId, userId));
   const thisWeekSessions = sessions.filter(s => new Date(s.createdAt) >= oneWeekAgo);
   const totalMinutes = thisWeekSessions.reduce((sum, s) => sum + s.durationMinutes, 0);
   const sessionCount = thisWeekSessions.length;

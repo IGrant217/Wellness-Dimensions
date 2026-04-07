@@ -1,22 +1,11 @@
 import { useState } from "react";
 import { Loader2, Plus, BellRing } from "lucide-react";
-import { useGetFeedPosts, useGetFeedStories, useGetInsights } from "@workspace/api-client-react";
+import { useGetFeedPosts, useGetFeedStories, useGetInsights, useGetDimensionsConfig } from "@workspace/api-client-react";
 import { PostCard } from "@/components/post-card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
-
-const DIMENSION_TIPS: Record<string, string> = {
-  physical: "Your physical score is low. Try a 10-minute walk or stretch break!",
-  emotional: "Your emotional wellness needs attention. Consider journaling your feelings today.",
-  social: "You haven't been very social lately. Reach out to a friend or attend a campus event!",
-  intellectual: "Your intellectual score is low. Try reading something new or visiting the Academic page.",
-  spiritual: "Take a moment to reflect on what gives your life meaning and purpose.",
-  environmental: "Your environment score is low. Tidy up your space or spend time in nature!",
-  financial: "Financial stress is up. Review your budget or visit the campus financial aid office.",
-  occupational: "Your occupational wellness is low. Explore career resources or set a small work goal.",
-};
 
 const DIMENSION_PATHS: Record<string, string> = {
   intellectual: "/academic",
@@ -33,10 +22,12 @@ export default function Feed() {
   const { data: posts, isLoading: postsLoading } = useGetFeedPosts();
   const { data: stories, isLoading: storiesLoading } = useGetFeedStories();
   const { data: insights } = useGetInsights();
+  const { data: dimensionConfigs } = useGetDimensionsConfig();
   const [pingDismissed, setPingDismissed] = useState(false);
 
   const needsAttention = insights?.needsAttentionDimension;
-  const pingTip = needsAttention ? DIMENSION_TIPS[needsAttention] : null;
+  const attentionConfig = dimensionConfigs?.find(c => c.dimension === needsAttention);
+  const pingTip = attentionConfig?.feedTip ?? null;
   const pingPath = needsAttention ? DIMENSION_PATHS[needsAttention] : null;
   const showPing = !pingDismissed && !!pingTip;
 
@@ -45,7 +36,6 @@ export default function Feed() {
       <div className="mb-8">
         <h1 className="text-3xl font-bold mb-6">Home Feed</h1>
 
-        {/* Stories Row */}
         <div className="flex items-center gap-4 overflow-x-auto pb-4 scrollbar-hide">
           <div className="flex flex-col items-center gap-1 min-w-[72px] cursor-pointer">
             <div className="w-16 h-16 rounded-full border-2 border-primary border-dashed flex items-center justify-center bg-primary/10">
@@ -71,12 +61,11 @@ export default function Feed() {
         </div>
       </div>
 
-      {/* Smart Ping — driven by insights API data */}
-      {showPing && pingTip && (
+      {showPing && pingTip && attentionConfig && (
         <Alert className="mb-6 bg-yellow-50 border-yellow-200">
           <BellRing className="h-4 w-4 text-yellow-600" />
-          <AlertTitle className="text-yellow-800 capitalize">
-            Wellness Tip: {needsAttention} Needs Attention
+          <AlertTitle className="text-yellow-800">
+            Wellness Tip: {attentionConfig.label} Needs Attention
           </AlertTitle>
           <AlertDescription className="text-yellow-700">
             <span>{pingTip}</span>
@@ -96,7 +85,6 @@ export default function Feed() {
         </Alert>
       )}
 
-      {/* Feed Posts */}
       <div>
         {postsLoading ? (
           <div className="flex justify-center p-8">

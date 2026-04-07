@@ -6,11 +6,19 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./academicResource";
+export * from "./academicStats";
 export * from "./authResponse";
 export * from "./badge";
+export * from "./classItem";
+export * from "./createClassBody";
+export * from "./createDeadlineBody";
 export * from "./createEventBody";
 export * from "./createJournalEntryBody";
 export * from "./createPostBody";
+export * from "./createStudySessionBody";
+export * from "./deadline";
+export * from "./dimensionConfig";
 export * from "./dimensionCurrentScore";
 export * from "./dimensionScore";
 export * from "./errorResponse";
@@ -37,5 +45,6 @@ export * from "./rewardsData";
 export * from "./rsvpResult";
 export * from "./storyUser";
 export * from "./streakData";
+export * from "./studySession";
 export * from "./updateProfileBody";
 export * from "./userProfile";

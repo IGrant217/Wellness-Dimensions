@@ -1,7 +1,9 @@
-import { useState } from "react";
 import { useRoute } from "wouter";
 import { Loader2 } from "lucide-react";
-import { useGetDimensionScores, useLogDimensionScore, useGetCurrentScores, getGetDimensionScoresQueryKey } from "@workspace/api-client-react";
+import {
+  useGetDimensionScores, useLogDimensionScore, useGetCurrentScores,
+  useGetDimensionsConfig, getGetDimensionScoresQueryKey,
+} from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,129 +11,17 @@ import { Slider } from "@/components/ui/slider";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { format, parseISO } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
+import { useState } from "react";
 
-interface DimensionConfig {
-  label: string;
-  color: string;
-  emoji: string;
-  description: string;
-  tips: string[];
-  lowLabel: string;
-  highLabel: string;
-}
+const DIMENSION_KEYS = ["physical", "emotional", "social", "spiritual", "environmental", "financial", "occupational"];
 
-const DIMENSION_CONFIG: Record<string, DimensionConfig> = {
-  physical: {
-    label: "Physical Wellness",
-    color: "#4CAF50",
-    emoji: "💪",
-    description: "Caring for your body through exercise, nutrition, sleep, and preventive care.",
-    tips: [
-      "Aim for 30 minutes of movement daily — even a brisk walk counts.",
-      "Drink at least 8 glasses of water throughout the day.",
-      "Establish a consistent sleep schedule, even on weekends.",
-      "Visit the campus rec center or join a group fitness class.",
-    ],
-    lowLabel: "Struggling",
-    highLabel: "Thriving",
-  },
-  emotional: {
-    label: "Emotional Wellness",
-    color: "#FFC107",
-    emoji: "🧠",
-    description: "Understanding and respecting your feelings, values, and attitudes.",
-    tips: [
-      "Practice 5 minutes of mindfulness or deep breathing each day.",
-      "Journal your thoughts and feelings regularly to process emotions.",
-      "Reach out to campus counseling services if you're feeling overwhelmed.",
-      "Connect with friends and loved ones to maintain emotional support.",
-    ],
-    lowLabel: "Overwhelmed",
-    highLabel: "Balanced",
-  },
-  social: {
-    label: "Social Wellness",
-    color: "#E91E63",
-    emoji: "🤝",
-    description: "Maintaining healthy relationships and enjoying being with others.",
-    tips: [
-      "Join a club or organization that aligns with your interests.",
-      "Schedule regular check-ins with friends, even just a quick text.",
-      "Practice active listening in your conversations.",
-      "Attend campus events and introduce yourself to new people.",
-    ],
-    lowLabel: "Isolated",
-    highLabel: "Connected",
-  },
-  spiritual: {
-    label: "Spiritual Wellness",
-    color: "#9C27B0",
-    emoji: "🌟",
-    description: "Finding purpose, value, and meaning in your life.",
-    tips: [
-      "Spend time reflecting on what gives your life meaning and purpose.",
-      "Practice gratitude by listing 3 things you're thankful for each day.",
-      "Explore campus interfaith or meditation resources.",
-      "Volunteer or engage in service activities that align with your values.",
-    ],
-    lowLabel: "Adrift",
-    highLabel: "Purposeful",
-  },
-  environmental: {
-    label: "Environmental Wellness",
-    color: "#009688",
-    emoji: "🌱",
-    description: "Understanding how your environments affect you and improving them.",
-    tips: [
-      "Spend time outdoors — even 10 minutes in nature boosts mood.",
-      "Keep your living and study space organized and clutter-free.",
-      "Practice sustainability: recycle, reduce waste, and conserve energy.",
-      "Personalize your workspace to make it comfortable and inspiring.",
-    ],
-    lowLabel: "Chaotic",
-    highLabel: "Thriving",
-  },
-  financial: {
-    label: "Financial Wellness",
-    color: "#FF5722",
-    emoji: "💰",
-    description: "Managing your resources to live within your means.",
-    tips: [
-      "Track your spending for one week to understand your habits.",
-      "Visit campus financial aid resources if you have budget concerns.",
-      "Look for student discounts and free campus events for entertainment.",
-      "Set a weekly budget and check in with it every Sunday.",
-    ],
-    lowLabel: "Stressed",
-    highLabel: "Secure",
-  },
-  occupational: {
-    label: "Occupational Wellness",
-    color: "#3F51B5",
-    emoji: "🎯",
-    description: "Participating in activities that provide meaning and purpose in your career.",
-    tips: [
-      "Visit the career center to update your resume and LinkedIn profile.",
-      "Seek internship or shadowing opportunities in your field of interest.",
-      "Reflect on what type of work energizes you vs. drains you.",
-      "Set one career goal this week, no matter how small.",
-    ],
-    lowLabel: "Unfulfilled",
-    highLabel: "Fulfilled",
-  },
-};
-
-interface DimensionPageProps {
-  dimension: string;
-}
-
-function DimensionPageContent({ dimension }: DimensionPageProps) {
+function DimensionPageContent({ dimension }: { dimension: string }) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [score, setScore] = useState([5]);
 
-  const config = DIMENSION_CONFIG[dimension];
-  if (!config) return <div className="text-center py-16 text-muted-foreground">Unknown dimension.</div>;
+  const { data: allConfigs, isLoading: configLoading } = useGetDimensionsConfig();
+  const config = allConfigs?.find(c => c.dimension === dimension);
 
   const { data: scores, isLoading: scoresLoading } = useGetDimensionScores(
     { dimension, days: 30 },
@@ -157,9 +47,20 @@ function DimensionPageContent({ dimension }: DimensionPageProps) {
     score: s.score
   })).reverse() ?? [];
 
+  if (configLoading) {
+    return (
+      <div className="flex justify-center items-center py-24">
+        <Loader2 className="animate-spin w-10 h-10 text-primary" />
+      </div>
+    );
+  }
+
+  if (!config) {
+    return <div className="text-center py-16 text-muted-foreground">Unknown dimension.</div>;
+  }
+
   return (
     <div className="max-w-4xl mx-auto">
-      {/* Header */}
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-2">
           <span className="text-4xl">{config.emoji}</span>
@@ -174,7 +75,6 @@ function DimensionPageContent({ dimension }: DimensionPageProps) {
       </div>
 
       <div className="grid md:grid-cols-3 gap-6 mb-8">
-        {/* Log Score */}
         <Card className="md:col-span-2">
           <CardHeader>
             <CardTitle>Daily Check-In</CardTitle>
@@ -182,14 +82,7 @@ function DimensionPageContent({ dimension }: DimensionPageProps) {
           </CardHeader>
           <CardContent>
             <div className="py-4">
-              <Slider
-                value={score}
-                onValueChange={setScore}
-                max={10}
-                min={1}
-                step={1}
-                className="mb-6"
-              />
+              <Slider value={score} onValueChange={setScore} max={10} min={1} step={1} className="mb-6" />
               <div className="flex justify-between items-center text-sm font-medium mb-6">
                 <span className="text-muted-foreground">{config.lowLabel} (1)</span>
                 <span className="text-2xl font-black" style={{ color: config.color }}>{score[0]}/10</span>
@@ -208,7 +101,6 @@ function DimensionPageContent({ dimension }: DimensionPageProps) {
           </CardContent>
         </Card>
 
-        {/* Tips */}
         <Card style={{ backgroundColor: `${config.color}10`, borderColor: `${config.color}30` }}>
           <CardHeader>
             <CardTitle style={{ color: config.color }}>Wellness Tips</CardTitle>
@@ -221,7 +113,6 @@ function DimensionPageContent({ dimension }: DimensionPageProps) {
         </Card>
       </div>
 
-      {/* 30-Day Chart */}
       <Card>
         <CardHeader>
           <CardTitle>30-Day Progress</CardTitle>
@@ -238,9 +129,7 @@ function DimensionPageContent({ dimension }: DimensionPageProps) {
                   <CartesianGrid strokeDasharray="3 3" vertical={false} />
                   <XAxis dataKey="date" tick={{ fontSize: 12 }} tickMargin={10} />
                   <YAxis domain={[0, 10]} tick={{ fontSize: 12 }} />
-                  <Tooltip
-                    contentStyle={{ borderRadius: "8px", border: "none", boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1)" }}
-                  />
+                  <Tooltip contentStyle={{ borderRadius: "8px", border: "none", boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1)" }} />
                   <Line
                     type="monotone"
                     dataKey="score"
@@ -277,6 +166,9 @@ export default function DimensionPage() {
     : matchOccupational ? "occupational"
     : null;
 
-  if (!dimension) return <div className="text-center py-16 text-muted-foreground">Page not found.</div>;
+  if (!dimension || !DIMENSION_KEYS.includes(dimension)) {
+    return <div className="text-center py-16 text-muted-foreground">Page not found.</div>;
+  }
+
   return <DimensionPageContent dimension={dimension} />;
 }

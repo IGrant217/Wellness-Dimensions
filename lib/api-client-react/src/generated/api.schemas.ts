@@ -207,6 +207,82 @@ export interface LeaderboardEntry {
   points: number;
 }
 
+export interface DimensionConfig {
+  dimension: string;
+  label: string;
+  color: string;
+  emoji: string;
+  description: string;
+  lowLabel: string;
+  highLabel: string;
+  tips: string[];
+  feedTip: string;
+}
+
+export interface AcademicResource {
+  icon: string;
+  title: string;
+  subtitle: string;
+  url: string;
+}
+
+export interface Deadline {
+  id: number;
+  assignmentName: string;
+  courseCode: string;
+  dueDate: string;
+  createdAt: string;
+}
+
+export interface CreateDeadlineBody {
+  assignmentName: string;
+  courseCode: string;
+  dueDate: string;
+}
+
+export interface ClassItem {
+  id: number;
+  courseName: string;
+  courseCode: string;
+  room: string;
+  days: string;
+  startTime: string;
+  endTime: string;
+  color: string;
+}
+
+export interface CreateClassBody {
+  courseName: string;
+  courseCode: string;
+  room: string;
+  days: string;
+  startTime: string;
+  endTime: string;
+  color: string;
+}
+
+export interface StudySession {
+  id: number;
+  subject: string;
+  sessionType: string;
+  durationMinutes: number;
+  focusRating: number;
+  createdAt: string;
+}
+
+export interface CreateStudySessionBody {
+  subject: string;
+  sessionType?: string;
+  durationMinutes: number;
+  focusRating: number;
+}
+
+export interface AcademicStats {
+  totalMinutes: number;
+  sessionCount: number;
+  avgFocus: number;
+}
+
 export type GetFeedPostsParams = {
   limit?: number;
   offset?: number;

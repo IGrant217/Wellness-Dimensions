@@ -462,3 +462,129 @@ export const ReactToCommunityPostResponse = zod.object({
   hasReacted: zod.boolean(),
   createdAt: zod.coerce.date(),
 });
+
+/**
+ * @summary Get configuration for all 8 dimensions
+ */
+export const GetDimensionsConfigResponseItem = zod.object({
+  dimension: zod.string(),
+  label: zod.string(),
+  color: zod.string(),
+  emoji: zod.string(),
+  description: zod.string(),
+  lowLabel: zod.string(),
+  highLabel: zod.string(),
+  tips: zod.array(zod.string()),
+  feedTip: zod.string(),
+});
+export const GetDimensionsConfigResponse = zod.array(
+  GetDimensionsConfigResponseItem,
+);
+
+/**
+ * @summary Get quick access resource links
+ */
+export const GetAcademicResourcesResponseItem = zod.object({
+  icon: zod.string(),
+  title: zod.string(),
+  subtitle: zod.string(),
+  url: zod.string(),
+});
+export const GetAcademicResourcesResponse = zod.array(
+  GetAcademicResourcesResponseItem,
+);
+
+/**
+ * @summary List all deadlines for the current user
+ */
+export const GetDeadlinesResponseItem = zod.object({
+  id: zod.number(),
+  assignmentName: zod.string(),
+  courseCode: zod.string(),
+  dueDate: zod.string(),
+  createdAt: zod.coerce.date(),
+});
+export const GetDeadlinesResponse = zod.array(GetDeadlinesResponseItem);
+
+/**
+ * @summary Create a new deadline
+ */
+export const CreateDeadlineBody = zod.object({
+  assignmentName: zod.string(),
+  courseCode: zod.string(),
+  dueDate: zod.string(),
+});
+
+/**
+ * @summary Delete a deadline
+ */
+export const DeleteDeadlineParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+/**
+ * @summary List all classes for the current user
+ */
+export const GetClassesResponseItem = zod.object({
+  id: zod.number(),
+  courseName: zod.string(),
+  courseCode: zod.string(),
+  room: zod.string(),
+  days: zod.string(),
+  startTime: zod.string(),
+  endTime: zod.string(),
+  color: zod.string(),
+});
+export const GetClassesResponse = zod.array(GetClassesResponseItem);
+
+/**
+ * @summary Add a new class
+ */
+export const CreateClassBody = zod.object({
+  courseName: zod.string(),
+  courseCode: zod.string(),
+  room: zod.string(),
+  days: zod.string(),
+  startTime: zod.string(),
+  endTime: zod.string(),
+  color: zod.string(),
+});
+
+/**
+ * @summary Delete a class
+ */
+export const DeleteClassParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+/**
+ * @summary List study sessions for the current user
+ */
+export const GetStudySessionsResponseItem = zod.object({
+  id: zod.number(),
+  subject: zod.string(),
+  sessionType: zod.string(),
+  durationMinutes: zod.number(),
+  focusRating: zod.number(),
+  createdAt: zod.coerce.date(),
+});
+export const GetStudySessionsResponse = zod.array(GetStudySessionsResponseItem);
+
+/**
+ * @summary Log a completed study session
+ */
+export const CreateStudySessionBody = zod.object({
+  subject: zod.string(),
+  sessionType: zod.string().optional(),
+  durationMinutes: zod.number(),
+  focusRating: zod.number(),
+});
+
+/**
+ * @summary Get aggregate study statistics for the current user
+ */
+export const GetAcademicStatsResponse = zod.object({
+  totalMinutes: zod.number(),
+  sessionCount: zod.number(),
+  avgFocus: zod.number(),
+});
