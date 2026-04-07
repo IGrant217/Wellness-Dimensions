@@ -14,13 +14,18 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 
-const DIMENSIONS = ["Physical", "Emotional", "Social", "Intellectual", "Spiritual", "Environmental", "Financial", "Occupational"];
+const DIMENSIONS = [
+  "physical", "emotional", "social", "intellectual",
+  "spiritual", "environmental", "financial", "occupational",
+];
 
 const postSchema = z.object({
   content: z.string().min(1, "Post content is required"),
-  dimension: z.string().optional().nullable(),
-  postType: z.string()
+  dimension: z.string().nullable().optional(),
+  postType: z.string().min(1, "Post type is required"),
 });
+
+type PostForm = z.infer<typeof postSchema>;
 
 export default function Community() {
   const { toast } = useToast();
@@ -29,31 +34,45 @@ export default function Community() {
   const [dimensionFilter, setDimensionFilter] = useState("all");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
-  const { data: posts, isLoading } = useGetCommunityPosts({
+  const params = {
+    sort,
+    dimension: dimensionFilter !== "all" ? dimensionFilter : undefined,
+  };
+
+  const { data: posts, isLoading } = useGetCommunityPosts(params, {
     query: {
-      queryKey: getGetCommunityPostsQueryKey({ 
-        sort, 
-        dimension: dimensionFilter !== "all" ? dimensionFilter : undefined 
-      })
-    }
+      queryKey: getGetCommunityPostsQueryKey(params),
+    },
   });
 
   const createMutation = useCreateCommunityPost();
 
-  const form = useForm<z.infer<typeof postSchema>>({
+  const form = useForm<PostForm>({
     resolver: zodResolver(postSchema),
     defaultValues: { content: "", dimension: null, postType: "discussion" },
   });
 
-  const onSubmit = (data: z.infer<typeof postSchema>) => {
-    createMutation.mutate({ data: { ...data, postType: data.postType } }, {
-      onSuccess: () => {
-        toast({ title: "Posted to community!" });
-        setIsDialogOpen(false);
-        form.reset();
-        queryClient.invalidateQueries({ queryKey: getGetCommunityPostsQueryKey() });
-      }
-    });
+  const onSubmit = (data: PostForm) => {
+    createMutation.mutate(
+      {
+        data: {
+          content: data.content,
+          postType: data.postType,
+          dimension: data.dimension && data.dimension !== "none" ? data.dimension : undefined,
+        },
+      },
+      {
+        onSuccess: () => {
+          toast({ title: "Posted to community!" });
+          setIsDialogOpen(false);
+          form.reset();
+          queryClient.invalidateQueries({ queryKey: getGetCommunityPostsQueryKey() });
+        },
+        onError: () => {
+          toast({ title: "Failed to post", variant: "destructive" });
+        },
+      },
+    );
   };
 
   return (
@@ -68,7 +87,7 @@ export default function Community() {
         </div>
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogTrigger asChild>
-            <Button><Plus className="w-4 h-4 mr-2" /> Share something</Button>
+            <Button data-testid="btn-community-post"><Plus className="w-4 h-4 mr-2" /> Share something</Button>
           </DialogTrigger>
           <DialogContent className="sm:max-w-[500px]">
             <DialogHeader>
@@ -82,7 +101,14 @@ export default function Community() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>What's on your mind?</FormLabel>
-                      <FormControl><Textarea className="min-h-[100px]" placeholder="Share a tip, ask a question, or celebrate a win!" {...field} /></FormControl>
+                      <FormControl>
+                        <Textarea
+                          className="min-h-[100px]"
+                          placeholder="Share a tip, ask a question, or celebrate a win!"
+                          {...field}
+                          data-testid="input-community-content"
+                        />
+                      </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -94,7 +120,7 @@ export default function Community() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Dimension Tag</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value || undefined}>
+                        <Select onValueChange={field.onChange} value={field.value ?? undefined}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="Select" />
@@ -102,7 +128,9 @@ export default function Community() {
                           </FormControl>
                           <SelectContent>
                             <SelectItem value="none">None</SelectItem>
-                            {DIMENSIONS.map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}
+                            {DIMENSIONS.map(d => (
+                              <SelectItem key={d} value={d} className="capitalize">{d}</SelectItem>
+                            ))}
                           </SelectContent>
                         </Select>
                         <FormMessage />
@@ -134,8 +162,9 @@ export default function Community() {
                   />
                 </div>
                 <div className="flex justify-end pt-4">
-                  <Button type="submit" disabled={createMutation.isPending}>
-                    {createMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Post
+                  <Button type="submit" disabled={createMutation.isPending} data-testid="btn-community-submit">
+                    {createMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    Post
                   </Button>
                 </div>
               </form>
@@ -147,17 +176,19 @@ export default function Community() {
       <div className="flex flex-col sm:flex-row gap-4 mb-6">
         <Tabs value={sort} onValueChange={(v) => setSort(v as "latest" | "vibes")} className="w-full sm:w-auto">
           <TabsList>
-            <TabsTrigger value="latest">Latest</TabsTrigger>
-            <TabsTrigger value="vibes">Most Vibes</TabsTrigger>
+            <TabsTrigger value="latest" data-testid="tab-latest">Latest</TabsTrigger>
+            <TabsTrigger value="vibes" data-testid="tab-vibes">Most Vibes</TabsTrigger>
           </TabsList>
         </Tabs>
         <Select value={dimensionFilter} onValueChange={setDimensionFilter}>
-          <SelectTrigger className="w-full sm:w-[200px] ml-auto">
+          <SelectTrigger className="w-full sm:w-[200px] ml-auto" data-testid="select-community-dimension">
             <SelectValue placeholder="Filter by Dimension" />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All Dimensions</SelectItem>
-            {DIMENSIONS.map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}
+            {DIMENSIONS.map(d => (
+              <SelectItem key={d} value={d} className="capitalize">{d}</SelectItem>
+            ))}
           </SelectContent>
         </Select>
       </div>
@@ -165,10 +196,12 @@ export default function Community() {
       <div>
         {isLoading ? (
           <div className="flex justify-center p-12"><Loader2 className="animate-spin w-8 h-8 text-primary" /></div>
-        ) : posts?.length === 0 ? (
-          <div className="text-center p-12 text-muted-foreground border rounded-xl bg-card">No posts found in this category.</div>
+        ) : !posts || posts.length === 0 ? (
+          <div className="text-center p-12 text-muted-foreground border rounded-xl bg-card">
+            No posts found in this category.
+          </div>
         ) : (
-          posts?.map(post => <PostCard key={post.id} post={post} />)
+          posts.map(post => <PostCard key={post.id} post={post} />)
         )}
       </div>
     </div>

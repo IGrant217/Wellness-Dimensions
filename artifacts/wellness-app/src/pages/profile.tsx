@@ -1,6 +1,6 @@
 import { useLocation } from "wouter";
-import { Loader2, User, LogOut } from "lucide-react";
-import { useGetProfile, useUpdateProfile, getGetProfileQueryKey } from "@workspace/api-client-react";
+import { Loader2, User, LogOut, Trophy } from "lucide-react";
+import { useGetProfile, useUpdateProfile, useGetRewards, getGetProfileQueryKey } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -25,6 +25,7 @@ export default function Profile() {
   const queryClient = useQueryClient();
 
   const { data: profile, isLoading } = useGetProfile();
+  const { data: rewards, isLoading: rewardsLoading } = useGetRewards();
   const updateMutation = useUpdateProfile();
 
   const form = useForm<z.infer<typeof profileSchema>>({
@@ -32,7 +33,6 @@ export default function Profile() {
     defaultValues: { name: "", school: "" },
   });
 
-  // Guard init effect
   const initializedForId = useRef<number | null>(null);
   useEffect(() => {
     if (profile && initializedForId.current !== profile.id) {
@@ -72,21 +72,28 @@ export default function Profile() {
         </Button>
       </div>
 
-      <div className="grid md:grid-cols-3 gap-8">
+      <div className="grid md:grid-cols-3 gap-8 mb-8">
         <Card className="md:col-span-1 border-none shadow-none bg-transparent">
           <CardContent className="flex flex-col items-center pt-6">
             <Avatar className="w-32 h-32 mb-4 border-4 border-white shadow-xl">
-              <AvatarImage src={profile?.avatarUrl || ""} />
+              <AvatarImage src={profile?.avatarUrl ?? ""} />
               <AvatarFallback className="text-4xl bg-primary/10 text-primary">
-                {profile?.name?.charAt(0) || "U"}
+                {profile?.name?.charAt(0) ?? "U"}
               </AvatarFallback>
             </Avatar>
             <h2 className="text-xl font-bold text-center">{profile?.name}</h2>
             <p className="text-muted-foreground text-center text-sm">{profile?.email}</p>
-            <div className="mt-6 w-full bg-primary/5 rounded-xl p-4 text-center border border-primary/10">
+            <div className="mt-4 w-full bg-primary/5 rounded-xl p-4 text-center border border-primary/10">
               <p className="text-xs uppercase tracking-widest text-muted-foreground font-semibold mb-1">Total Points</p>
               <p className="text-3xl font-black text-primary">{profile?.points}</p>
             </div>
+            {rewards && (
+              <div className="mt-3 w-full bg-muted/50 rounded-xl p-3 text-center border border-border">
+                <p className="text-xs uppercase tracking-widest text-muted-foreground font-semibold mb-1">Level</p>
+                <p className="text-lg font-bold text-foreground">{rewards.levelName}</p>
+                <p className="text-xs text-muted-foreground">{rewards.pointsToNextLevel} pts to next level</p>
+              </div>
+            )}
           </CardContent>
         </Card>
 
@@ -129,6 +136,38 @@ export default function Profile() {
           </CardContent>
         </Card>
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Trophy className="h-5 w-5 text-yellow-500" />
+            Badges Earned
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          {rewardsLoading ? (
+            <div className="flex justify-center py-6">
+              <Loader2 className="animate-spin w-6 h-6 text-muted-foreground" />
+            </div>
+          ) : rewards?.badges && rewards.badges.length > 0 ? (
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+              {rewards.badges.map(badge => (
+                <div
+                  key={badge.id}
+                  className="flex flex-col items-center gap-2 p-4 rounded-xl bg-muted/40 border border-border hover:bg-muted/60 transition-colors"
+                  data-testid="badge-card"
+                >
+                  <span className="text-4xl">{badge.emoji}</span>
+                  <p className="font-semibold text-sm text-center">{badge.name}</p>
+                  <p className="text-xs text-muted-foreground text-center">{badge.description}</p>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-muted-foreground text-center py-6">No badges earned yet. Keep up your wellness activities!</p>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }

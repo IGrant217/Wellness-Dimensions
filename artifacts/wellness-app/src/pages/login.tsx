@@ -53,13 +53,13 @@ export default function Login() {
         toast({ title: "Welcome back!" });
         setLocation("/");
       },
-      onError: (err: any) => {
-        toast({ 
-          title: "Login failed", 
-          description: err.error || "An error occurred", 
-          variant: "destructive" 
+      onError: () => {
+        toast({
+          title: "Login failed",
+          description: "Invalid email or password. Please try again.",
+          variant: "destructive",
         });
-      }
+      },
     });
   };
 
@@ -71,13 +71,13 @@ export default function Login() {
         toast({ title: "Account created successfully!" });
         setLocation("/");
       },
-      onError: (err: any) => {
-        toast({ 
-          title: "Registration failed", 
-          description: err.error || "An error occurred", 
-          variant: "destructive" 
+      onError: () => {
+        toast({
+          title: "Registration failed",
+          description: "Could not create account. Email may already be in use.",
+          variant: "destructive",
         });
-      }
+      },
     });
   };
 
