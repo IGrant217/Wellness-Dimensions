@@ -1,0 +1,562 @@
+PASTE INTO REPLIT AGENT (attach both wheel images):
+
+This change is ONLY about the floating wheel widget in the bottom right corner. Do not touch anything else in the entire app. One rule: the small circular button in the bottom right looks exactly the same as it does right now — same size, same icon, same border, same pulse animation, same position. Nothing about the button changes. The only thing that changes is what happens when you click it.
+
+WHAT HAPPENS WHEN YOU CLICK THE BUTTON
+Clicking the button opens a full screen overlay. Inside that overlay is a large interactive spinning wheel that looks exactly like the uploaded 8 Dimensions of Wellness reference image — real overlapping teardrop petals in a pinwheel arrangement. The 8 petals are labeled with the actual app page names and each one navigates to that page when clicked.
+
+THE OVERLAY
+position: fixed
+inset: 0
+z-index: 10000
+background: rgba(0, 0, 0, 0.85)
+display: flex
+flex-direction: column
+align-items: center
+justify-content: center
+Clicking the dark backdrop outside the wheel closes the overlay.
+Close button top right corner:
+position: absolute
+top: 20px
+right: 20px
+color: #ffffff
+font-size: 28px
+background: none
+border: none
+cursor: pointer
+content: ×
+Open animation: wheel scales from 0.3 to 1.0 over 350ms ease-out, backdrop fades from 0 to 1 over 200ms.
+Close animation: wheel scales from 1.0 to 0.3, backdrop fades to 0 over 200ms.
+
+THE WHEEL CANVAS
+width: 460px
+height: 460px
+max-width: calc(100vw - 32px)
+max-height: calc(100vw - 32px)
+display: block
+cursor: grab
+Set up canvas with device pixel ratio for crisp text:
+typescriptconst dpr = window.devicePixelRatio || 1
+canvas.width = 460 * dpr
+canvas.height = 460 * dpr
+canvas.style.width = '460px'
+canvas.style.height = '460px'
+ctx.scale(dpr, dpr)
+const CX = 230
+const CY = 230
+
+THE 8 PETALS — EXACT PAGE NAMES AND COLORS
+typescriptconst WHEEL_PAGES = [
+  { name: "Journal",   color: "#8B0000", route: "/journal"   },
+  { name: "Academic",  color: "#C0392B", route: "/academic"  },
+  { name: "Community", color: "#D4820A", route: "/community" },
+  { name: "Rewards",   color: "#27825A", route: "/rewards"   },
+  { name: "Room",      color: "#1A7A6E", route: "/room"      },
+  { name: "Events",    color: "#2C3E80", route: "/events"    },
+  { name: "Insights",  color: "#6B3080", route: "/insights"  },
+  { name: "Profile",   color: "#8E1A72", route: "/profile"   },
+]
+
+DRAW THE PETALS
+Each petal is a teardrop/droplet shape drawn with bezier curves. Wide at the base where it meets the center circle, tapering to a soft rounded point at the outer tip. Petals overlap in a pinwheel. Draw back to front (index 7 first, index 0 last) so layering creates the overlapping flower effect.
+typescriptconst INNER_R = 62
+const PETAL_LEN = 195
+const PETAL_HW = 82
+
+function drawPetal(
+  ctx: CanvasRenderingContext2D,
+  direction: number,
+  color: string,
+  hovered: boolean
+) {
+  const ex = hovered ? 10 : 0
+  const len = PETAL_LEN + ex
+  const hw = PETAL_HW + ex * 0.3
+
+  const tipX = CX + (len + 22) * Math.cos(direction)
+  const tipY = CY + (len + 22) * Math.sin(direction)
+  const cw   = direction + Math.PI / 2
+  const ccw  = direction - Math.PI / 2
+
+  const b1x = CX + hw * Math.cos(cw)
+  const b1y = CY + hw * Math.sin(cw)
+  const b2x = CX + hw * Math.cos(ccw)
+  const b2y = CY + hw * Math.sin(ccw)
+
+  const mid = len * 0.52
+  const cp1x = CX + mid * Math.cos(direction) + hw * 1.25 * Math.cos(cw)
+  const cp1y = CY + mid * Math.sin(direction) + hw * 1.25 * Math.sin(cw)
+  const cp2x = CX + mid * Math.cos(direction) + hw * 1.25 * Math.cos(ccw)
+  const cp2y = CY + mid * Math.sin(direction) + hw * 1.25 * Math.sin(ccw)
+
+  const pinch = 22
+  const t1x = tipX + Math.cos(cw) * pinch
+  const t1y = tipY + Math.sin(cw) * pinch
+  const t2x = tipX + Math.cos(ccw) * pinch
+  const t2y = tipY + Math.sin(ccw) * pinch
+
+  ctx.beginPath()
+  ctx.moveTo(b1x, b1y)
+  ctx.bezierCurveTo(cp1x, cp1y, t1x, t1y, tipX, tipY)
+  ctx.bezierCurveTo(t2x, t2y, cp2x, cp2y, b2x, b2y)
+  ctx.arc(CX, CY, INNER_R, ccw, cw)
+  ctx.closePath()
+  ctx.fillStyle = color
+  ctx.fill()
+
+  if (hovered) {
+    ctx.fillStyle = 'rgba(255,255,255,0.18)'
+    ctx.fill()
+  }
+}
+
+DRAW LABELS
+Draw labels AFTER all petals so text sits on top. Each label is centered along its petal's radial axis at 62% of petal length. Single word so it always fits cleanly on one line.
+typescriptfunction drawLabel(
+  ctx: CanvasRenderingContext2D,
+  direction: number,
+  name: string,
+  wheelSize: number
+) {
+  const dist = PETAL_LEN * 0.62
+  const lx = CX + dist * Math.cos(direction)
+  const ly = CY + dist * Math.sin(direction)
+
+  ctx.save()
+  ctx.translate(lx, ly)
+
+  // Normalize angle
+  let angle = direction % (Math.PI * 2)
+  if (angle < 0) angle += Math.PI * 2
+
+  // Flip if pointing left so text never renders upside down
+  let rot = angle
+  if (angle > Math.PI / 2 && angle < Math.PI * 1.5) {
+    rot = angle + Math.PI
+  }
+  ctx.rotate(rot)
+
+  // Text shadow for readability over colored petals
+  ctx.shadowColor = 'rgba(0,0,0,0.65)'
+  ctx.shadowBlur = 5
+  ctx.shadowOffsetX = 0
+  ctx.shadowOffsetY = 0
+
+  ctx.fillStyle = '#ffffff'
+
+  const fontSize = Math.max(10, Math.round(12 * (wheelSize / 460)))
+  ctx.font = `700 ${fontSize}px system-ui, sans-serif`
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+
+  ctx.fillText(name.toUpperCase(), 0, 0)
+
+  ctx.shadowBlur = 0
+  ctx.restore()
+}
+
+DRAW CENTER CIRCLE
+Draw the center circle last so it covers the petal bases cleanly.
+typescriptfunction drawCenter(ctx: CanvasRenderingContext2D, speed: number) {
+  ctx.beginPath()
+  ctx.arc(CX, CY, 64, 0, Math.PI * 2)
+  ctx.fillStyle = '#ffffff'
+  ctx.fill()
+  ctx.strokeStyle = '#c0392b'
+  ctx.lineWidth = 3.5
+  ctx.stroke()
+
+  ctx.beginPath()
+  ctx.arc(CX, CY, 58, 0, Math.PI * 2)
+  ctx.strokeStyle = 'rgba(192,57,43,0.15)'
+  ctx.lineWidth = 1
+  ctx.stroke()
+
+  const op = Math.max(0.5, 1 - speed * 8)
+  ctx.globalAlpha = op
+
+  ctx.fillStyle = '#c0392b'
+  ctx.font = '800 10px system-ui, sans-serif'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillText('DIMENSIONS', CX, CY - 13)
+
+  ctx.beginPath()
+  ctx.moveTo(CX - 14, CY + 18)
+  ctx.lineTo(CX - 14, CY + 4)
+  ctx.lineTo(CX, CY + 14)
+  ctx.lineTo(CX + 14, CY + 4)
+  ctx.lineTo(CX + 14, CY + 18)
+  ctx.strokeStyle = '#c0392b'
+  ctx.lineWidth = 3
+  ctx.lineJoin = 'round'
+  ctx.lineCap = 'round'
+  ctx.stroke()
+
+  ctx.globalAlpha = 1
+}
+
+FULL DRAW FUNCTION
+typescriptfunction drawWheel(
+  ctx: CanvasRenderingContext2D,
+  rotation: number,
+  hoveredPetal: number,
+  speed: number
+) {
+  ctx.clearRect(0, 0, 460, 460)
+
+  // Petals back to front
+  for (let i = 7; i >= 0; i--) {
+    const dir = rotation + (i / 8) * Math.PI * 2
+    drawPetal(ctx, dir, WHEEL_PAGES[i].color, hoveredPetal === i)
+  }
+
+  // Labels on top of petals
+  for (let i = 0; i < 8; i++) {
+    const dir = rotation + (i / 8) * Math.PI * 2
+    drawLabel(ctx, dir, WHEEL_PAGES[i].name, 460)
+  }
+
+  // Center circle on top of everything
+  drawCenter(ctx, speed)
+}
+
+PHYSICS
+typescriptconst physicsRef = useRef({
+  rotation: -Math.PI / 2,
+  velocity: 0,
+  friction: 0.985,
+  minVelocity: 0.0002,
+  mass: 2.2,
+  dragging: false,
+  dragMoved: false,
+  lastAngle: 0,
+  lastTime: 0,
+  dragHistory: [] as { delta: number; time: number }[],
+})
+Animation loop:
+typescriptfunction loop() {
+  const p = physicsRef.current
+  if (!p.dragging) {
+    p.velocity *= p.friction
+    if (Math.abs(p.velocity) < p.minVelocity) p.velocity = 0
+    p.rotation += p.velocity
+
+    if (Math.abs(p.velocity) < 0.002) {
+      p.rotation += Math.sin(Date.now() / 1000 * 0.6) * 0.003
+    }
+  }
+  drawWheel(ctxRef.current!, p.rotation, hoveredPetalRef.current, Math.abs(p.velocity))
+  rafRef.current = requestAnimationFrame(loop)
+}
+Intro spin when overlay opens:
+typescript// On overlay open: give wheel an initial velocity
+physicsRef.current.velocity = 0.06
+// This creates the satisfying spin-in effect
+// Friction will slow it naturally
+Cleanup on overlay close:
+typescriptcancelAnimationFrame(rafRef.current)
+
+DRAG HANDLERS
+typescriptfunction getAngle(e: MouseEvent | Touch): number {
+  const rect = canvas.getBoundingClientRect()
+  const sx = canvas.width / rect.width
+  const sy = canvas.height / rect.height
+  const ex = 'touches' in e ? (e as Touch).clientX : (e as MouseEvent).clientX
+  const ey = 'touches' in e ? (e as Touch).clientY : (e as MouseEvent).clientY
+  return Math.atan2((ey - rect.top) * sy - CY, (ex - rect.left) * sx - CX)
+}
+
+function angleDiff(a: number, b: number): number {
+  let d = a - b
+  while (d > Math.PI) d -= Math.PI * 2
+  while (d < -Math.PI) d += Math.PI * 2
+  return d
+}
+Mouse events:
+typescriptcanvas.addEventListener('mousedown', (e) => {
+  const p = physicsRef.current
+  p.dragging = true
+  p.dragMoved = false
+  p.velocity = 0
+  p.lastAngle = getAngle(e)
+  p.lastTime = performance.now()
+  p.dragHistory = []
+  canvas.style.cursor = 'grabbing'
+})
+
+canvas.addEventListener('mousemove', (e) => {
+  const p = physicsRef.current
+  const [mx, my] = getXY(e)
+
+  if (!p.dragging) {
+    hoveredPetalRef.current = hitTest(mx, my, p.rotation)
+    canvas.style.cursor = hoveredPetalRef.current >= 0 ? 'pointer' : 'grab'
+    return
+  }
+
+  const a = getAngle(e)
+  const da = angleDiff(a, p.lastAngle)
+  if (Math.abs(da) > 0.002) p.dragMoved = true
+  const now = performance.now()
+  p.dragHistory.push({ delta: da, time: now })
+  if (p.dragHistory.length > 6) p.dragHistory.shift()
+  p.rotation += da / p.mass
+  p.lastAngle = a
+  p.lastTime = now
+})
+
+canvas.addEventListener('mouseup', (e) => {
+  const p = physicsRef.current
+  const [mx, my] = getXY(e)
+
+  if (!p.dragMoved) {
+    const hit = hitTest(mx, my, p.rotation)
+    if (hit >= 0) {
+      handlePetalClick(hit)
+      p.dragging = false
+      return
+    }
+  }
+
+  const recent = p.dragHistory.filter(h => performance.now() - h.time < 80)
+  if (recent.length > 0) {
+    const total = recent.reduce((s, h) => s + h.delta, 0)
+    const time = recent.reduce((s, h) => s + 16, 0)
+    p.velocity = Math.max(-0.22, Math.min(0.22, (total / time) * 16 / p.mass))
+  }
+
+  p.dragging = false
+  canvas.style.cursor = 'grab'
+})
+
+canvas.addEventListener('mouseleave', () => {
+  physicsRef.current.dragging = false
+  canvas.style.cursor = 'grab'
+})
+Touch events (passive: false):
+typescriptcanvas.addEventListener('touchstart', (e) => {
+  e.preventDefault()
+  const p = physicsRef.current
+  p.dragging = true
+  p.dragMoved = false
+  p.velocity = 0
+  p.lastAngle = getAngle(e.touches[0])
+  p.lastTime = performance.now()
+  p.dragHistory = []
+}, { passive: false })
+
+canvas.addEventListener('touchmove', (e) => {
+  e.preventDefault()
+  const p = physicsRef.current
+  const a = getAngle(e.touches[0])
+  const da = angleDiff(a, p.lastAngle)
+  if (Math.abs(da) > 0.002) p.dragMoved = true
+  const now = performance.now()
+  p.dragHistory.push({ delta: da, time: now })
+  if (p.dragHistory.length > 6) p.dragHistory.shift()
+  p.rotation += da / p.mass
+  p.lastAngle = a
+}, { passive: false })
+
+canvas.addEventListener('touchend', (e) => {
+  const p = physicsRef.current
+  if (!p.dragMoved && e.changedTouches.length > 0) {
+    const t = e.changedTouches[0]
+    const rect = canvas.getBoundingClientRect()
+    const mx = (t.clientX - rect.left) * (canvas.width / rect.width)
+    const my = (t.clientY - rect.top) * (canvas.height / rect.height)
+    const hit = hitTest(mx, my, p.rotation)
+    if (hit >= 0) {
+      handlePetalClick(hit)
+      p.dragging = false
+      return
+    }
+  }
+  const recent = p.dragHistory.filter(h => performance.now() - h.time < 80)
+  if (recent.length > 0) {
+    const total = recent.reduce((s, h) => s + h.delta, 0)
+    p.velocity = Math.max(-0.22, Math.min(0.22, (total / 80) * 16 / p.mass))
+  }
+  p.dragging = false
+  if (navigator.vibrate) navigator.vibrate(8)
+})
+
+HIT TESTING
+typescriptfunction hitTest(
+  mx: number,
+  my: number,
+  rotation: number
+): number {
+  const dx = mx - CX
+  const dy = my - CY
+  const dist = Math.sqrt(dx * dx + dy * dy)
+
+  if (dist < 64 || dist > 225) return -1
+
+  const clickAngle = Math.atan2(dy, dx)
+
+  for (let i = 0; i < 8; i++) {
+    const petalDir = rotation + (i / 8) * Math.PI * 2
+    const along = dx * Math.cos(petalDir) + dy * Math.sin(petalDir)
+    const perp = Math.abs(-dx * Math.sin(petalDir) + dy * Math.cos(petalDir))
+    const widthAtDist = PETAL_HW * (1 - (along / (PETAL_LEN + 22)) * 0.65)
+
+    if (along > 62 && along < PETAL_LEN + 30 && perp < widthAtDist * 1.1) {
+      return i
+    }
+  }
+  return -1
+}
+
+function getXY(e: MouseEvent): [number, number] {
+  const rect = canvas.getBoundingClientRect()
+  const sx = canvas.width / rect.width
+  const sy = canvas.height / rect.height
+  return [
+    (e.clientX - rect.left) * sx,
+    (e.clientY - rect.top) * sy
+  ]
+}
+
+PETAL CLICK NAVIGATION
+typescriptfunction handlePetalClick(index: number) {
+  const page = WHEEL_PAGES[index]
+  closeOverlay()
+  setTimeout(() => navigate(page.route), 220)
+}
+
+HINT TEXT BELOW WHEEL
+tsx<div style={{
+  color: 'rgba(255,255,255,0.55)',
+  fontSize: '13px',
+  marginTop: '16px',
+  textAlign: 'center',
+  opacity: hintVisible ? 1 : 0,
+  transition: 'opacity 0.5s ease',
+}}>
+  Drag to spin · Tap a petal to navigate
+</div>
+Show hint after 2 seconds: setTimeout(() => setHintVisible(true), 2000)
+
+COMPLETE COMPONENT STRUCTURE
+typescript// WheelWidget.tsx
+export default function WheelWidget() {
+  const [isOpen, setIsOpen] = useState(false)
+  const [hintVisible, setHintVisible] = useState(false)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const ctxRef = useRef<CanvasRenderingContext2D | null>(null)
+  const rafRef = useRef<number>(0)
+  const hoveredPetalRef = useRef<number>(-1)
+  const physicsRef = useRef({ ...initialPhysics })
+  const navigate = useNavigate()
+
+  // Open overlay
+  function openOverlay() {
+    setIsOpen(true)
+    setHintVisible(false)
+    physicsRef.current = { ...initialPhysics, velocity: 0.06 }
+    setTimeout(() => setHintVisible(true), 2000)
+  }
+
+  // Close overlay
+  function closeOverlay() {
+    setIsOpen(false)
+    cancelAnimationFrame(rafRef.current)
+  }
+
+  // Init canvas when overlay opens
+  useEffect(() => {
+    if (!isOpen) return
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const dpr = window.devicePixelRatio || 1
+    canvas.width = 460 * dpr
+    canvas.height = 460 * dpr
+    canvas.style.width = '460px'
+    canvas.style.height = '460px'
+    const ctx = canvas.getContext('2d')!
+    ctx.scale(dpr, dpr)
+    ctxRef.current = ctx
+
+    // Attach events
+    // ... (all handlers above)
+
+    // Start loop
+    rafRef.current = requestAnimationFrame(loop)
+
+    return () => {
+      cancelAnimationFrame(rafRef.current)
+      // Remove all event listeners
+    }
+  }, [isOpen])
+
+  return (
+    <>
+      {/* FLOATING BUTTON — DO NOT CHANGE ANYTHING HERE */}
+      <div onClick={openOverlay} style={{
+        position: 'fixed',
+        bottom: '88px',
+        right: '20px',
+        zIndex: 9999,
+        // ... exact existing button styles unchanged
+      }}>
+        {/* EXISTING SMALL ICON — UNCHANGED */}
+      </div>
+
+      {/* OVERLAY */}
+      {isOpen && (
+        <div
+          onClick={closeOverlay}
+          style={{
+            position: 'fixed', inset: 0,
+            background: 'rgba(0,0,0,0.85)',
+            zIndex: 10000,
+            display: 'flex', flexDirection: 'column',
+            alignItems: 'center', justifyContent: 'center',
+          }}
+        >
+          <button
+            onClick={closeOverlay}
+            style={{
+              position: 'absolute', top: 20, right: 20,
+              color: '#fff', fontSize: 28,
+              background: 'none', border: 'none', cursor: 'pointer'
+            }}
+          >×</button>
+
+          <div onClick={e => e.stopPropagation()}>
+            <canvas ref={canvasRef} style={{ cursor: 'grab', borderRadius: '50%' }} />
+          </div>
+
+          <div style={{
+            color: 'rgba(255,255,255,0.55)',
+            fontSize: 13, marginTop: 16,
+            opacity: hintVisible ? 1 : 0,
+            transition: 'opacity 0.5s ease'
+          }}>
+            Drag to spin · Tap a petal to navigate
+          </div>
+        </div>
+      )}
+    </>
+  )
+}
+
+ABSOLUTE DO NOT TOUCH LIST
+
+The floating button visual — size, color, border, shadow, position, pulse animation
+The small icon SVG inside the floating button
+The login page wheel
+The feed page hero wheel
+The sidebar
+The bottom navigation
+The events page
+The academic page
+The journal page and themes
+The community page
+The follow system
+The GIF features
+The theme system
+Routing or auth
+Any other component not listed in this prompt
