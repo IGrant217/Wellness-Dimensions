@@ -24,6 +24,13 @@ const WEEK_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 const TIME_SLOTS = ["08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00"];
 const CLASS_COLORS = ["#C8102E", "#374151", "#2196F3", "#4CAF50", "#9C27B0", "#FF5722", "#009688"];
 
+function fmt12h(time: string) {
+  const [h, m] = time.split(":").map(Number);
+  const ampm = h >= 12 ? "pm" : "am";
+  const hour = h % 12 || 12;
+  return m === 0 ? `${hour}${ampm}` : `${hour}:${String(m).padStart(2, "0")}${ampm}`;
+}
+
 type Tab = "overview" | "classes" | "study";
 type ClassView = "week" | "list";
 
@@ -387,8 +394,8 @@ function AcademicChart() {
   const queryClient = useQueryClient();
   const [score, setScore] = useState([5]);
   const { data: scores, isLoading } = useGetDimensionScores(
-    { dimension: "intellectual", days: 30 },
-    { query: { queryKey: getGetDimensionScoresQueryKey({ dimension: "intellectual", days: 30 }) } }
+    { dimension: "academic", days: 30 },
+    { query: { queryKey: getGetDimensionScoresQueryKey({ dimension: "academic", days: 30 }) } }
   );
   const logMutation = useLogDimensionScore();
 
@@ -398,7 +405,7 @@ function AcademicChart() {
   })).reverse() ?? [];
 
   const handleLog = () => {
-    logMutation.mutate({ data: { dimension: "intellectual", score: score[0] } }, {
+    logMutation.mutate({ data: { dimension: "academic", score: score[0] } }, {
       onSuccess: () => {
         toast({ title: "Score logged!" });
         queryClient.invalidateQueries({ queryKey: getGetDimensionScoresQueryKey() });
@@ -409,8 +416,8 @@ function AcademicChart() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Intellectual Wellness — 30-Day Progress</CardTitle>
-        <CardDescription>How intellectually stimulated and academically on-track do you feel?</CardDescription>
+        <CardTitle>Academic Wellness — 30-Day Progress</CardTitle>
+        <CardDescription>How engaged and on-track do you feel academically?</CardDescription>
       </CardHeader>
       <CardContent>
         <div className="mb-6">
@@ -571,7 +578,7 @@ function ClassesTab() {
             </div>
             {TIME_SLOTS.map(time => (
               <div key={time} className="grid grid-cols-6 gap-1 mb-1 min-h-[52px]">
-                <div className="text-xs text-muted-foreground text-right pr-2 pt-1">{time}</div>
+                <div className="text-xs text-muted-foreground text-right pr-2 pt-1">{fmt12h(time)}</div>
                 {WEEK_DAYS.map(day => {
                   const cls = classes?.find(c => getClassForSlot(day, time, c));
                   return (
@@ -601,7 +608,7 @@ function ClassesTab() {
                 <div className="w-3 h-10 rounded-full shrink-0" style={{ backgroundColor: cls.color }} />
                 <div>
                   <p className="font-bold text-sm">{cls.courseName} <span className="text-muted-foreground font-normal">({cls.courseCode})</span></p>
-                  <p className="text-xs text-muted-foreground">{cls.days.replace(/,/g, ", ")} · {cls.startTime}–{cls.endTime} · {cls.room}</p>
+                  <p className="text-xs text-muted-foreground">{cls.days.replace(/,/g, ", ")} · {fmt12h(cls.startTime)}–{fmt12h(cls.endTime)} · {cls.room}</p>
                 </div>
               </div>
               <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-destructive" onClick={() => handleDeleteClass(cls.id)}>

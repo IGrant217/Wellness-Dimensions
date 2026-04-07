@@ -11,14 +11,14 @@ import { useToast } from "@/hooks/use-toast";
 
 // ── Dimension config ──────────────────────────────────────────────────────────
 const DIM: Record<string, { color: string; bg: string; emoji: string; label: string }> = {
-  physical:      { color: "#7C3AED", bg: "#f5f3ff", emoji: "💪", label: "Physical" },
-  emotional:     { color: "#C0392B", bg: "#fef2f2", emoji: "💛", label: "Emotional" },
   social:        { color: "#059669", bg: "#ecfdf5", emoji: "🤝", label: "Social" },
-  intellectual:  { color: "#2563EB", bg: "#eff6ff", emoji: "📚", label: "Intellectual" },
-  spiritual:     { color: "#0891B2", bg: "#ecfeff", emoji: "🌿", label: "Spiritual" },
-  environmental: { color: "#65A30D", bg: "#f7fee7", emoji: "🌍", label: "Environmental" },
   financial:     { color: "#D97706", bg: "#fffbeb", emoji: "💰", label: "Financial" },
-  occupational:  { color: "#DB2777", bg: "#fdf2f8", emoji: "🎯", label: "Occupational" },
+  belonging:     { color: "#0891B2", bg: "#ecfeff", emoji: "🫂", label: "Belonging" },
+  purpose:       { color: "#7C3AED", bg: "#f5f3ff", emoji: "🎯", label: "Purpose" },
+  physical:      { color: "#DB2777", bg: "#fdf2f8", emoji: "💪", label: "Physical" },
+  emotional:     { color: "#C0392B", bg: "#fef2f2", emoji: "💛", label: "Emotional" },
+  environmental: { color: "#65A30D", bg: "#f7fee7", emoji: "🌍", label: "Environmental" },
+  academic:      { color: "#2563EB", bg: "#eff6ff", emoji: "📚", label: "Academic" },
 };
 
 const VIBES = [
@@ -51,8 +51,8 @@ const TRENDING_TAGS = [
 const VIBE_CHECKS = [
   { name: "Maya C.",   initials: "MC", dim: "physical",     emoji: "🔥" },
   { name: "Jordan L.", initials: "JL", dim: "emotional",    emoji: "😔" },
-  { name: "Alex R.",   initials: "AR", dim: "spiritual",    emoji: "😌" },
-  { name: "Sam P.",    initials: "SP", dim: "occupational", emoji: "🤩" },
+  { name: "Alex R.",   initials: "AR", dim: "belonging",    emoji: "😌" },
+  { name: "Sam P.",    initials: "SP", dim: "purpose",      emoji: "🤩" },
   { name: "Riley T.",  initials: "RT", dim: "social",       emoji: "😊" },
 ];
 
@@ -740,7 +740,7 @@ export default function Community() {
           </button>
 
           {VIBE_CHECKS.map(vc => {
-            const d = DIM[vc.dim];
+            const d = DIM[vc.dim] ?? DIM.social;
             return (
               <button
                 key={vc.name}
