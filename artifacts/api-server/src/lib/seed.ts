@@ -14,6 +14,8 @@ import {
   deadlinesTable,
   classesTable,
   studySessionsTable,
+  dimensionConfigsTable,
+  academicResourcesTable,
 } from "@workspace/db";
 import { logger } from "./logger";
 
@@ -35,13 +37,120 @@ export async function seedIfEmpty() {
     if (existing.length === 0) {
       await seedAll();
     } else {
-      // Seed only academic tables if they're empty (new tables added after initial seed)
       await seedAcademicIfEmpty(existing[0].id);
+      await seedConfigIfEmpty();
       logger.info("Database already seeded, skipping main seed");
     }
   } catch (err) {
     logger.error({ err }, "Failed to seed database");
   }
+}
+
+async function seedConfigIfEmpty() {
+  const existing = await db.select().from(dimensionConfigsTable).limit(1);
+  if (existing.length > 0) return;
+
+  logger.info("Seeding dimension_configs and academic_resources tables...");
+
+  await db.insert(dimensionConfigsTable).values([
+    {
+      dimension: "physical",
+      label: "Physical",
+      emoji: "💪",
+      color: "#C8102E",
+      description: "Physical wellness encompasses regular physical activity, proper nutrition, adequate sleep, and avoiding harmful habits.",
+      lowLabel: "Sedentary",
+      highLabel: "Very Active",
+      tips: JSON.stringify(["Aim for 30 minutes of moderate exercise daily", "Stay hydrated — drink at least 8 cups of water", "Prioritize 7–9 hours of quality sleep each night", "Take walking breaks between study sessions"]),
+      feedTip: "Log a quick workout or walk to boost your Physical score today.",
+    },
+    {
+      dimension: "emotional",
+      label: "Emotional",
+      emoji: "💛",
+      color: "#F59E0B",
+      description: "Emotional wellness is the ability to successfully handle life's stresses and adapt to change and difficult times.",
+      lowLabel: "Struggling",
+      highLabel: "Thriving",
+      tips: JSON.stringify(["Practice daily gratitude — write down 3 things you're thankful for", "Reach out to a friend or counselor when feeling overwhelmed", "Use mindfulness apps like Headspace or Calm", "Name your emotions — labeling feelings reduces their intensity"]),
+      feedTip: "Take 5 minutes to journal how you're feeling right now.",
+    },
+    {
+      dimension: "social",
+      label: "Social",
+      emoji: "🤝",
+      color: "#10B981",
+      description: "Social wellness involves having healthy relationships and social interactions, a sense of belonging, and a support system.",
+      lowLabel: "Isolated",
+      highLabel: "Well-Connected",
+      tips: JSON.stringify(["Join at least one campus club or organization", "Schedule regular check-ins with friends or family", "Volunteer in your campus or local community", "Practice active listening during conversations"]),
+      feedTip: "Reach out to a classmate or friend you haven't talked to in a while.",
+    },
+    {
+      dimension: "intellectual",
+      label: "Intellectual",
+      emoji: "🧠",
+      color: "#6366F1",
+      description: "Intellectual wellness means engaging in creative and stimulating mental activities and expanding your knowledge and skills.",
+      lowLabel: "Disengaged",
+      highLabel: "Highly Curious",
+      tips: JSON.stringify(["Read for pleasure — even 20 minutes a day makes a difference", "Attend a lecture, workshop, or campus event outside your major", "Try a new skill like coding, painting, or a musical instrument", "Engage in thoughtful discussions and debate ideas"]),
+      feedTip: "Read an article or watch a talk on a topic outside your coursework.",
+    },
+    {
+      dimension: "spiritual",
+      label: "Spiritual",
+      emoji: "🌿",
+      color: "#8B5CF6",
+      description: "Spiritual wellness is about having a sense of purpose and meaning, whether through religion, nature, art, or personal values.",
+      lowLabel: "Adrift",
+      highLabel: "Purpose-Driven",
+      tips: JSON.stringify(["Spend time in nature — even a short walk outside helps", "Reflect on your core values and whether your daily actions align", "Meditate or pray for 10 minutes each morning", "Practice acts of kindness and giving back to your community"]),
+      feedTip: "Spend 10 minutes in quiet reflection or nature today.",
+    },
+    {
+      dimension: "environmental",
+      label: "Environmental",
+      emoji: "🌍",
+      color: "#059669",
+      description: "Environmental wellness means living in harmony with your surroundings and taking care of the planet.",
+      lowLabel: "Disconnected",
+      highLabel: "Eco-Conscious",
+      tips: JSON.stringify(["Reduce single-use plastic — carry a reusable bottle and bag", "Walk, bike, or take public transport when possible", "Keep your living and study space clean and organized", "Learn about sustainability and campus green initiatives"]),
+      feedTip: "Do one small eco-friendly action today — recycle, walk, or unplug.",
+    },
+    {
+      dimension: "financial",
+      label: "Financial",
+      emoji: "💰",
+      color: "#D97706",
+      description: "Financial wellness is the ability to manage your financial resources effectively to reduce stress and achieve your goals.",
+      lowLabel: "Stressed",
+      highLabel: "Secure",
+      tips: JSON.stringify(["Create a monthly budget and track your spending", "Build an emergency fund — even small amounts add up", "Explore scholarships, grants, and campus financial aid", "Avoid high-interest debt — pay off credit cards monthly"]),
+      feedTip: "Review your budget or check for a scholarship opportunity today.",
+    },
+    {
+      dimension: "occupational",
+      label: "Occupational",
+      emoji: "🎯",
+      color: "#0EA5E9",
+      description: "Occupational wellness means finding personal satisfaction and enrichment in your work or studies and building toward your career goals.",
+      lowLabel: "Unmotivated",
+      highLabel: "Fulfilled",
+      tips: JSON.stringify(["Set clear, measurable goals for your academic and career path", "Visit the campus career center for resume help and job leads", "Seek internships, research opportunities, and part-time work", "Find a mentor in your field of interest"]),
+      feedTip: "Update your resume or reach out to a mentor in your career field.",
+    },
+  ]);
+
+  await db.insert(academicResourcesTable).values([
+    { icon: "📖", title: "Canvas", subtitle: "Coursework & assignments", url: "https://community.maryville.edu/s/topic/0TO8X000000KAHvWAO/canvas", sortOrder: 1 },
+    { icon: "🌐", title: "Tutor.com", subtitle: "24/7 academic support", url: "https://leo.tutor.com/auth/login", sortOrder: 2 },
+    { icon: "👥", title: "Get Involved", subtitle: "Clubs & organizations", url: "https://getinvolvedmu.maryville.edu/", sortOrder: 3 },
+    { icon: "🔒", title: "Okta Login", subtitle: "Single sign-on portal", url: "https://maryville.okta.com/", sortOrder: 4 },
+  ]);
+
+  logger.info("Config tables seeded successfully");
 }
 
 async function seedAcademicIfEmpty(userId: number) {
@@ -308,6 +417,9 @@ async function seedAll() {
     { userId: user1.id, subject: "Computer Science", sessionType: "Assignment Work", durationMinutes: 90, focusRating: 5, createdAt: daysAgo(1) },
     { userId: user1.id, subject: "Biology", sessionType: "Group Study", durationMinutes: 60, focusRating: 3.5, createdAt: daysAgo(3) },
   ]);
+
+  // Seed dimension configs and academic resources
+  await seedConfigIfEmpty();
 
   logger.info("Database seeded successfully");
 }

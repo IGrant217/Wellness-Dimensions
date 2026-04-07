@@ -1,21 +1,15 @@
 import { Router, type IRouter } from "express";
 import { db } from "@workspace/db";
-import { deadlinesTable, classesTable, studySessionsTable } from "@workspace/db";
+import { deadlinesTable, classesTable, studySessionsTable, academicResourcesTable } from "@workspace/db";
 import { requireAuth, type AuthRequest } from "../lib/auth";
-import { eq, and, desc } from "drizzle-orm";
+import { eq, and, desc, asc } from "drizzle-orm";
 import type { Response, Request } from "express";
 
 const router: IRouter = Router();
 
-const ACADEMIC_RESOURCES = [
-  { icon: "📖", title: "Canvas", subtitle: "Coursework & assignments", url: "https://community.maryville.edu/s/topic/0TO8X000000KAHvWAO/canvas" },
-  { icon: "🌐", title: "Tutor.com", subtitle: "24/7 academic support", url: "https://leo.tutor.com/auth/login" },
-  { icon: "👥", title: "Get Involved", subtitle: "Clubs & organizations", url: "https://getinvolvedmu.maryville.edu/" },
-  { icon: "🔒", title: "Okta Login", subtitle: "Single sign-on portal", url: "https://maryville.okta.com/" },
-];
-
-router.get("/academic/resources", requireAuth, (_req: Request, res: Response) => {
-  res.json(ACADEMIC_RESOURCES);
+router.get("/academic/resources", requireAuth, async (_req: Request, res: Response) => {
+  const rows = await db.select().from(academicResourcesTable).orderBy(asc(academicResourcesTable.sortOrder));
+  res.json(rows);
 });
 
 router.get("/academic/deadlines", requireAuth, async (req: AuthRequest, res: Response) => {

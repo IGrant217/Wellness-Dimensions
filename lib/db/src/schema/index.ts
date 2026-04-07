@@ -5,3 +5,4 @@ export * from "./scores";
 export * from "./events";
 export * from "./badges";
 export * from "./academic";
+export * from "./config";
