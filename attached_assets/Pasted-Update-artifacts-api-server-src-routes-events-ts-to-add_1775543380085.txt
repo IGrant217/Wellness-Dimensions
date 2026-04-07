@@ -1,0 +1,166 @@
+Update artifacts/api-server/src/routes/events.ts to add a new endpoint that fetches live events from GetInvolvedMU (Maryville University's campus events platform) and merges them with events from our own database.
+Add this new route alongside the existing ones:
+typescriptimport axios from 'axios';
+
+// Fetch live events from GetInvolvedMU
+router.get('/external', async (req, res) => {
+  try {
+    const today = new Date().toISOString();
+    
+    const urls = [
+      `https://getinvolvedmu.maryville.edu/api/discovery/event/search?endsAfter=${today}&orderByField=startsOn&orderByDirection=ascending&status=Approved&take=100&skip=0&query=`,
+      `https://maryville.campuslabs.com/engage/api/discovery/event/search?endsAfter=${today}&orderByField=startsOn&orderByDirection=ascending&status=Approved&take=100&skip=0&query=`
+    ];
+
+    const headers = {
+      'Accept': 'application/json',
+      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+      'Referer': 'https://getinvolvedmu.maryville.edu/events'
+    };
+
+    let events = [];
+    let total = 0;
+
+    for (const url of urls) {
+      try {
+        const response = await axios.get(url, { headers, timeout: 10000 });
+        const data = response.data;
+        events = data.value || data.items || [];
+        total = data.totalCount || events.length;
+        if (events.length > 0) break;
+      } catch (err) {
+        continue;
+      }
+    }
+
+    // Normalize to match our event shape
+    const normalized = events.map((e: any) => ({
+      id: `ext_${e.id}`,
+      title: e.name,
+      description: e.description || '',
+      location: e.location || 'Maryville University',
+      dimension: tagDimension(e),
+      eventDate: e.startsOn,
+      endsOn: e.endsOn,
+      organizationName: e.organizationName || '',
+      imagePath: e.imagePath || null,
+      categoryNames: e.categoryNames || [],
+      source: 'getinvolvedmu',
+      url: `https://getinvolvedmu.maryville.edu/event/${e.id}`
+    }));
+
+    res.json({
+      success: true,
+      events: normalized,
+      total,
+      source: events.length > 0 ? 'live' : 'empty'
+    });
+
+  } catch (error: any) {
+    res.status(500).json({
+      success: false,
+      error: error.message,
+      events: [],
+      source: 'error'
+    });
+  }
+});
+
+// Auto-tag events with wellness dimensions
+function tagDimension(event: any): string {
+  const text = `${event.name || ''} ${event.description || ''} ${(event.categoryNames || []).join(' ')}`.toLowerCase();
+
+  const keywords: Record<string, string[]> = {
+    Environmental: ['sustainability','nature','garden','outdoor','environment','green','earth','recycle'],
+    Emotional: ['mental health','counseling','stress','mindful','meditation','wellbeing','support','anxiety'],
+    Financial: ['scholarship','money','budget','financial','career','job','internship','aid','grant'],
+    Social: ['social','mixer','networking','meetup','party','community','connect','gathering'],
+    Belonging: ['diversity','inclusion','identity','culture','pride','heritage','equity','multicultural'],
+    Purpose: ['leadership','volunteer','service','mission','goals','values','faith','purpose'],
+    Physical: ['fitness','workout','yoga','sport','recreation','health','run','walk','gym','athletic'],
+    Academic: ['study','tutor','workshop','lecture','research','academic','seminar','writing','library']
+  };
+
+  for (const [dimension, words] of Object.entries(keywords)) {
+    if (words.some(word => text.includes(word))) {
+      return dimension;
+    }
+  }
+
+  return 'General';
+}
+Also add a merged endpoint that combines our database events with GetInvolvedMU events:
+typescriptrouter.get('/all', async (req, res) => {
+  try {
+    // Get our own DB events
+    const dbEvents = await db.select().from(eventsTable)
+      .where(gte(eventsTable.eventDate, new Date()))
+      .orderBy(eventsTable.eventDate);
+
+    // Get external events
+    let externalEvents = [];
+    try {
+      const extResponse = await axios.get(
+        `http://localhost:${process.env.PORT || 3000}/api/events/external`,
+        { timeout: 10000 }
+      );
+      externalEvents = extResponse.data.events || [];
+    } catch {
+      externalEvents = [];
+    }
+
+    // Normalize DB events to same shape
+    const normalizedDb = dbEvents.map(e => ({
+      ...e,
+      id: `local_${e.id}`,
+      title: e.title,
+      source: 'local',
+      organizationName: 'Maryville Wellness App',
+      imagePath: null,
+      categoryNames: e.dimension ? [e.dimension] : [],
+      url: null
+    }));
+
+    // Merge and sort by date
+    const allEvents = [...normalizedDb, ...externalEvents]
+      .sort((a, b) => new Date(a.eventDate || a.startsOn).getTime() - new Date(b.eventDate || b.startsOn).getTime());
+
+    res.json({
+      success: true,
+      events: allEvents,
+      total: allEvents.length,
+      breakdown: {
+        local: normalizedDb.length,
+        external: externalEvents.length
+      }
+    });
+
+  } catch (error: any) {
+    res.status(500).json({
+      success: false,
+      error: error.message,
+      events: []
+    });
+  }
+});
+Make sure to install axios if not already installed:
+npm install axios
+Also update artifacts/wellness-app/src/pages/Events.tsx (or wherever the Events page lives in the frontend) to:
+
+Fetch from /api/events/all instead of /api/events
+Show a green dot "Live from GetInvolvedMU" when external events are included
+Show event cards with:
+
+Colored banner (dimension color) if no image
+Dimension badge
+Title, org name, location, date/time
+Heart save button (saves to localStorage)
+Details button
+
+
+Add search bar that filters by title, description, location, org name
+Add dimension filter pills (one per wellness dimension, colored)
+Add time filter pills: Today, This Week, This Weekend
+Show source badge on each card — red "MU WELLNESS" for local events, blue "GETINVOLVEDMU" for external
+
+Do not modify any other pages, the sidebar, the social feed, or the wellness wheel.
