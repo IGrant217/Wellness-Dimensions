@@ -50,10 +50,9 @@ export default function Rewards() {
             {rewardsLoading ? (
               <Progress value={0} className="h-4" />
             ) : (
-              <Progress 
-                value={100 - ((rewards?.pointsToNextLevel || 0) / 100 * 100)} 
-                className="h-4 bg-secondary" 
-                // Using styling to force a specific color if needed, but primary works
+              <Progress
+                value={rewards?.levelProgress ?? 0}
+                className="h-4 bg-secondary"
               />
             )}
           </CardContent>

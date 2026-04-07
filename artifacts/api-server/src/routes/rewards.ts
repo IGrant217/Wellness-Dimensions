@@ -6,7 +6,7 @@ import { requireAuth, type AuthRequest } from "../lib/auth";
 
 const router: IRouter = Router();
 
-function getLevel(points: number): { level: number; levelName: string; pointsToNextLevel: number } {
+function getLevel(points: number): { level: number; levelName: string; pointsToNextLevel: number; levelProgress: number } {
   const levels = [
     { level: 1, name: "Seedling", threshold: 0 },
     { level: 2, name: "Sprout", threshold: 200 },
@@ -16,20 +16,26 @@ function getLevel(points: number): { level: number; levelName: string; pointsToN
     { level: 6, name: "Wellness Master", threshold: 5000 },
   ];
 
-  let currentLevel = levels[0];
-  let nextThreshold = levels[1].threshold;
+  let currentLevelIndex = 0;
 
   for (let i = 0; i < levels.length; i++) {
     if (points >= levels[i].threshold) {
-      currentLevel = levels[i];
-      nextThreshold = i < levels.length - 1 ? levels[i + 1].threshold : levels[i].threshold + 5000;
+      currentLevelIndex = i;
     }
   }
+
+  const currentLevel = levels[currentLevelIndex]!;
+  const isMaxLevel = currentLevelIndex === levels.length - 1;
+  const nextThreshold = isMaxLevel ? currentLevel.threshold + 5000 : levels[currentLevelIndex + 1]!.threshold;
+  const levelFloor = currentLevel.threshold;
+  const levelRange = nextThreshold - levelFloor;
+  const levelProgress = isMaxLevel ? 100 : Math.min(100, Math.round(((points - levelFloor) / levelRange) * 100));
 
   return {
     level: currentLevel.level,
     levelName: currentLevel.name,
     pointsToNextLevel: Math.max(0, nextThreshold - points),
+    levelProgress,
   };
 }
 
@@ -55,13 +61,14 @@ router.get("/rewards", requireAuth, async (req: AuthRequest, res): Promise<void>
     };
   }));
 
-  const { level, levelName, pointsToNextLevel } = getLevel(user.points);
+  const { level, levelName, pointsToNextLevel, levelProgress } = getLevel(user.points);
 
   res.json({
     points: user.points,
     level,
     levelName,
     pointsToNextLevel,
+    levelProgress,
     badges,
   });
 });

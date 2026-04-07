@@ -12,5 +12,7 @@ export interface RewardsData {
   level: number;
   levelName: string;
   pointsToNextLevel: number;
+  /** Progress percentage (0–100) within the current level */
+  levelProgress: number;
   badges: Badge[];
 }

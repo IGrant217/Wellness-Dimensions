@@ -358,6 +358,9 @@ export const GetRewardsResponse = zod.object({
   level: zod.number(),
   levelName: zod.string(),
   pointsToNextLevel: zod.number(),
+  levelProgress: zod
+    .number()
+    .describe("Progress percentage (0–100) within the current level"),
   badges: zod.array(
     zod.object({
       id: zod.number(),
