@@ -385,7 +385,7 @@ export default function Events() {
             )}
           </div>
         ) : (
-          <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(3, 1fr)" }}>
+          <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))" }}>
             {filtered.map(ev => {
               const isExternal = ev.source === "getinvolvedmu";
               const c = dimColor(ev.dimension);
