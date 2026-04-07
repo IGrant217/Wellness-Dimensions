@@ -1,0 +1,82 @@
+import { Link, useLocation } from "wouter";
+import { Menu, Home, BookOpen, GraduationCap, Users, Gift, Sparkles, Calendar, BarChart2, User, LogOut } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { useState } from "react";
+
+const navItems = [
+  { name: "Feed", href: "/", icon: Home },
+  { name: "Journal", href: "/journal", icon: BookOpen },
+  { name: "Academic", href: "/academic", icon: GraduationCap },
+  { name: "Community", href: "/community", icon: Users },
+  { name: "Rewards", href: "/rewards", icon: Gift },
+  { name: "Room", href: "/room", icon: Sparkles },
+  { name: "Events", href: "/events", icon: Calendar },
+  { name: "Insights", href: "/insights", icon: BarChart2 },
+  { name: "Profile", href: "/profile", icon: User },
+];
+
+export function Sidebar() {
+  const [location] = useLocation();
+
+  const NavLinks = () => (
+    <nav className="space-y-1 mt-6">
+      {navItems.map((item) => {
+        const isActive = location === item.href;
+        return (
+          <Link key={item.name} href={item.href}>
+            <span
+              data-testid={`nav-${item.name.toLowerCase()}`}
+              className={`flex items-center gap-3 px-4 py-3 rounded-full transition-colors cursor-pointer ${
+                isActive
+                  ? "bg-primary text-primary-foreground font-medium"
+                  : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+              }`}
+            >
+              <item.icon className="h-5 w-5" />
+              {item.name}
+            </span>
+          </Link>
+        );
+      })}
+    </nav>
+  );
+
+  return (
+    <>
+      {/* Desktop Sidebar */}
+      <aside className="hidden md:flex flex-col w-[220px] h-screen fixed top-0 left-0 border-r border-sidebar-border bg-sidebar p-4 z-40">
+        <div className="mb-4 px-4">
+          <h1 className="text-xl font-bold text-primary tracking-tight">8 Dimensions</h1>
+          <p className="text-xs font-semibold text-muted-foreground tracking-widest mt-1">OF WELLNESS</p>
+        </div>
+        <div className="flex-1 overflow-y-auto overflow-x-hidden">
+          <NavLinks />
+        </div>
+      </aside>
+
+      {/* Mobile Topbar */}
+      <div className="md:hidden flex items-center justify-between p-4 border-b border-sidebar-border bg-sidebar sticky top-0 z-40">
+        <div className="flex items-center gap-2">
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="icon" data-testid="mobile-menu-btn">
+                <Menu className="h-6 w-6" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="left" className="w-[240px] p-4 bg-sidebar">
+              <div className="mb-6 px-2">
+                <h1 className="text-xl font-bold text-primary tracking-tight">8 Dimensions</h1>
+                <p className="text-xs font-semibold text-muted-foreground tracking-widest mt-1">OF WELLNESS</p>
+              </div>
+              <NavLinks />
+            </SheetContent>
+          </Sheet>
+          <div>
+            <h1 className="text-lg font-bold text-primary tracking-tight">8 Dimensions</h1>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}

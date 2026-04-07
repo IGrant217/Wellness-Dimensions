@@ -3,13 +3,32 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: 8 Dimensions of Wellness API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: users
+    description: User profile management
+  - name: feed
+    description: Social feed
+  - name: journal
+    description: Journal entries
+  - name: scores
+    description: Dimension wellness scores
+  - name: insights
+    description: Analytics and insights
+  - name: events
+    description: Campus wellness events
+  - name: rewards
+    description: Rewards and badges
+  - name: community
+    description: Community posts
+
 paths:
   /healthz:
     get:
@@ -24,7 +43,600 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # Auth
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterBody"
+      responses:
+        "201":
+          description: User registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginBody"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  # User profile
+  /user/profile:
+    get:
+      operationId: getProfile
+      tags: [users]
+      summary: Get current user profile
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+
+    put:
+      operationId: updateProfile
+      tags: [users]
+      summary: Update current user profile
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProfileBody"
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+
+  # Feed
+  /feed/posts:
+    get:
+      operationId: getFeedPosts
+      tags: [feed]
+      summary: Get social feed posts
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: Feed posts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Post"
+
+    post:
+      operationId: createFeedPost
+      tags: [feed]
+      summary: Create a feed post
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePostBody"
+      responses:
+        "201":
+          description: Created post
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Post"
+
+  /feed/posts/{id}/react:
+    post:
+      operationId: reactToFeedPost
+      tags: [feed]
+      summary: React to a feed post
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReactBody"
+      responses:
+        "200":
+          description: Reaction added/removed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Post"
+
+  # Stories (users for the stories row)
+  /feed/stories:
+    get:
+      operationId: getFeedStories
+      tags: [feed]
+      summary: Get users for stories row
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Stories users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StoryUser"
+
+  # Journal
+  /journal:
+    get:
+      operationId: getJournalEntries
+      tags: [journal]
+      summary: Get journal entries
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: dimension
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Journal entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/JournalEntry"
+
+    post:
+      operationId: createJournalEntry
+      tags: [journal]
+      summary: Create a journal entry
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateJournalEntryBody"
+      responses:
+        "201":
+          description: Created entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JournalEntry"
+
+  /journal/{id}:
+    get:
+      operationId: getJournalEntry
+      tags: [journal]
+      summary: Get a single journal entry
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Journal entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JournalEntry"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+    put:
+      operationId: updateJournalEntry
+      tags: [journal]
+      summary: Update a journal entry
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateJournalEntryBody"
+      responses:
+        "200":
+          description: Updated entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JournalEntry"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+    delete:
+      operationId: deleteJournalEntry
+      tags: [journal]
+      summary: Delete a journal entry
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # Scores
+  /scores:
+    get:
+      operationId: getDimensionScores
+      tags: [scores]
+      summary: Get dimension scores history
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: dimension
+          in: query
+          schema:
+            type: string
+        - name: days
+          in: query
+          schema:
+            type: integer
+            default: 30
+      responses:
+        "200":
+          description: Dimension scores
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DimensionScore"
+
+    post:
+      operationId: logDimensionScore
+      tags: [scores]
+      summary: Log a daily dimension score
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LogScoreBody"
+      responses:
+        "201":
+          description: Score logged
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DimensionScore"
+
+  /scores/current:
+    get:
+      operationId: getCurrentScores
+      tags: [scores]
+      summary: Get current scores for all 8 dimensions
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Current dimension scores
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DimensionCurrentScore"
+
+  # Insights
+  /insights:
+    get:
+      operationId: getInsights
+      tags: [insights]
+      summary: Get personal analytics
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Personal insights
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InsightsData"
+
+  /insights/streak:
+    get:
+      operationId: getStreak
+      tags: [insights]
+      summary: Get check-in streak
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Streak data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StreakData"
+
+  # Events
+  /events:
+    get:
+      operationId: getEvents
+      tags: [events]
+      summary: Get campus wellness events
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: dimension
+          in: query
+          schema:
+            type: string
+        - name: upcoming
+          in: query
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: Events list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Event"
+
+    post:
+      operationId: createEvent
+      tags: [events]
+      summary: Create an event
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateEventBody"
+      responses:
+        "201":
+          description: Created event
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Event"
+
+  /events/{id}/rsvp:
+    post:
+      operationId: rsvpEvent
+      tags: [events]
+      summary: RSVP to an event
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: RSVP result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RsvpResult"
+
+  # Rewards
+  /rewards:
+    get:
+      operationId: getRewards
+      tags: [rewards]
+      summary: Get user rewards and badges
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Rewards data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RewardsData"
+
+  /rewards/leaderboard:
+    get:
+      operationId: getLeaderboard
+      tags: [rewards]
+      summary: Get top wellness contributors
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Leaderboard
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LeaderboardEntry"
+
+  # Community
+  /community/posts:
+    get:
+      operationId: getCommunityPosts
+      tags: [community]
+      summary: Get community posts
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [latest, vibes]
+            default: latest
+        - name: dimension
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: Community posts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Post"
+
+    post:
+      operationId: createCommunityPost
+      tags: [community]
+      summary: Create a community post
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePostBody"
+      responses:
+        "201":
+          description: Created post
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Post"
+
+  /community/posts/{id}/react:
+    post:
+      operationId: reactToCommunityPost
+      tags: [community]
+      summary: React to a community post
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReactBody"
+      responses:
+        "200":
+          description: Reaction added/removed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Post"
+
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
   schemas:
     HealthStatus:
       type: object
@@ -34,3 +646,439 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    RegisterBody:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        password:
+          type: string
+        school:
+          type: string
+      required:
+        - name
+        - email
+        - password
+
+    LoginBody:
+      type: object
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+      required:
+        - email
+        - password
+
+    AuthResponse:
+      type: object
+      properties:
+        token:
+          type: string
+        user:
+          $ref: "#/components/schemas/UserProfile"
+      required:
+        - token
+        - user
+
+    UserProfile:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        school:
+          type: string
+        avatarUrl:
+          type: ["string", "null"]
+        points:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - email
+        - school
+        - avatarUrl
+        - points
+        - createdAt
+
+    UpdateProfileBody:
+      type: object
+      properties:
+        name:
+          type: string
+        school:
+          type: string
+        avatarUrl:
+          type: ["string", "null"]
+
+    Post:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        userName:
+          type: string
+        userAvatarUrl:
+          type: ["string", "null"]
+        userSchool:
+          type: string
+        content:
+          type: string
+        postType:
+          type: string
+        dimension:
+          type: ["string", "null"]
+        source:
+          type: string
+          enum: [feed, community]
+        reactions:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReactionCount"
+        totalVibes:
+          type: integer
+        hasReacted:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - userId
+        - userName
+        - userAvatarUrl
+        - userSchool
+        - content
+        - postType
+        - dimension
+        - source
+        - reactions
+        - totalVibes
+        - hasReacted
+        - createdAt
+
+    ReactionCount:
+      type: object
+      properties:
+        emoji:
+          type: string
+        count:
+          type: integer
+      required:
+        - emoji
+        - count
+
+    CreatePostBody:
+      type: object
+      properties:
+        content:
+          type: string
+        postType:
+          type: string
+        dimension:
+          type: ["string", "null"]
+      required:
+        - content
+        - postType
+
+    ReactBody:
+      type: object
+      properties:
+        emoji:
+          type: string
+      required:
+        - emoji
+
+    StoryUser:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        avatarUrl:
+          type: ["string", "null"]
+      required:
+        - id
+        - name
+        - avatarUrl
+
+    JournalEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        body:
+          type: string
+        dimension:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - body
+        - dimension
+        - createdAt
+        - updatedAt
+
+    CreateJournalEntryBody:
+      type: object
+      properties:
+        title:
+          type: string
+        body:
+          type: string
+        dimension:
+          type: ["string", "null"]
+      required:
+        - title
+        - body
+
+    DimensionScore:
+      type: object
+      properties:
+        id:
+          type: integer
+        dimension:
+          type: string
+        score:
+          type: integer
+        date:
+          type: string
+          format: date-time
+      required:
+        - id
+        - dimension
+        - score
+        - date
+
+    DimensionCurrentScore:
+      type: object
+      properties:
+        dimension:
+          type: string
+        score:
+          type: ["integer", "null"]
+        color:
+          type: string
+        label:
+          type: string
+      required:
+        - dimension
+        - score
+        - color
+        - label
+
+    LogScoreBody:
+      type: object
+      properties:
+        dimension:
+          type: string
+        score:
+          type: integer
+      required:
+        - dimension
+        - score
+
+    InsightsData:
+      type: object
+      properties:
+        dimensionScores:
+          type: array
+          items:
+            $ref: "#/components/schemas/DimensionCurrentScore"
+        overallScoreHistory:
+          type: array
+          items:
+            $ref: "#/components/schemas/OverallScorePoint"
+        mostActiveDimension:
+          type: ["string", "null"]
+        needsAttentionDimension:
+          type: ["string", "null"]
+        streak:
+          type: integer
+      required:
+        - dimensionScores
+        - overallScoreHistory
+        - mostActiveDimension
+        - needsAttentionDimension
+        - streak
+
+    OverallScorePoint:
+      type: object
+      properties:
+        date:
+          type: string
+        score:
+          type: number
+      required:
+        - date
+        - score
+
+    StreakData:
+      type: object
+      properties:
+        currentStreak:
+          type: integer
+        longestStreak:
+          type: integer
+        lastCheckinDate:
+          type: ["string", "null"]
+      required:
+        - currentStreak
+        - longestStreak
+        - lastCheckinDate
+
+    Event:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        location:
+          type: string
+        dimension:
+          type: ["string", "null"]
+        eventDate:
+          type: string
+          format: date-time
+        rsvpCount:
+          type: integer
+        hasRsvped:
+          type: boolean
+      required:
+        - id
+        - title
+        - description
+        - location
+        - dimension
+        - eventDate
+        - rsvpCount
+        - hasRsvped
+
+    CreateEventBody:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        location:
+          type: string
+        dimension:
+          type: ["string", "null"]
+        eventDate:
+          type: string
+          format: date-time
+      required:
+        - title
+        - description
+        - location
+        - eventDate
+
+    RsvpResult:
+      type: object
+      properties:
+        rsvped:
+          type: boolean
+        rsvpCount:
+          type: integer
+      required:
+        - rsvped
+        - rsvpCount
+
+    RewardsData:
+      type: object
+      properties:
+        points:
+          type: integer
+        level:
+          type: integer
+        levelName:
+          type: string
+        pointsToNextLevel:
+          type: integer
+        badges:
+          type: array
+          items:
+            $ref: "#/components/schemas/Badge"
+      required:
+        - points
+        - level
+        - levelName
+        - pointsToNextLevel
+        - badges
+
+    Badge:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        emoji:
+          type: string
+        earnedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - description
+        - emoji
+        - earnedAt
+
+    LeaderboardEntry:
+      type: object
+      properties:
+        rank:
+          type: integer
+        userId:
+          type: integer
+        name:
+          type: string
+        avatarUrl:
+          type: ["string", "null"]
+        school:
+          type: string
+        points:
+          type: integer
+      required:
+        - rank
+        - userId
+        - name
+        - avatarUrl
+        - school
+        - points
