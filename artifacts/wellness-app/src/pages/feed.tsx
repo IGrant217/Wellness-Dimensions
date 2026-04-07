@@ -36,46 +36,52 @@ export default function Feed() {
   return (
     <div className="max-w-2xl mx-auto">
       {/* Physics Wheel Hero */}
-      <div style={{
-        background: "#ffffff",
-        borderRadius: 16,
-        boxShadow: "0 2px 16px rgba(0,0,0,0.07)",
-        padding: "24px 16px 20px",
-        marginBottom: 16,
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-      }}>
-        <PhysicsWheel size={320} autoWobble={true} style={{ filter: "drop-shadow(0 4px 24px rgba(0,0,0,0.13))" }} />
-        <p style={{ fontSize: 15, fontWeight: 700, color: "#1a1a1a", marginTop: 16, marginBottom: 2, textAlign: "center" }}>
-          8 Dimensions of Wellness
-        </p>
-        <p style={{ fontSize: 12, color: "#888", marginBottom: 14, textAlign: "center" }}>
-          Maryville University
-        </p>
-        <div style={{ display: "flex", gap: 8, overflowX: "auto", width: "100%", paddingBottom: 4, scrollbarWidth: "none" }}>
-          {DIMENSIONS.map(dim => (
-            <button
-              key={dim.name}
-              onClick={() => console.log("Navigate to", dim.name)}
-              style={{
-                background: dim.color,
-                color: "#fff",
-                border: "none",
-                borderRadius: 999,
-                padding: "6px 14px",
-                fontSize: 11,
-                fontWeight: 700,
-                letterSpacing: "0.06em",
-                textTransform: "uppercase",
-                cursor: "pointer",
-                whiteSpace: "nowrap",
-                flexShrink: 0,
-              }}
-            >
-              {dim.name}
-            </button>
-          ))}
+      <div className="bg-white rounded-2xl mb-4 overflow-hidden" style={{ boxShadow: "0 2px 16px rgba(0,0,0,0.07)" }}>
+        {/* Mobile / tablet: stacked */}
+        <div className="flex flex-col items-center px-4 pt-6 pb-5 lg:hidden">
+          <PhysicsWheel variant="feed" autoWobble />
+          <p className="mt-4 font-bold text-[#1a1a1a] text-center text-[14px] md:text-[16px]">
+            8 Dimensions of Wellness
+          </p>
+          <p className="mt-1 text-[12px] md:text-[13px] text-[#888] text-center mb-4">
+            Maryville University
+          </p>
+          <div className="flex gap-2 overflow-x-auto w-full pb-1" style={{ scrollbarWidth: "none" }}>
+            {DIMENSIONS.map(dim => (
+              <button
+                key={dim.name}
+                onClick={() => console.log("Navigate to", dim.name)}
+                style={{ background: dim.color, color: "#fff", border: "none", borderRadius: 999, padding: "6px 14px", fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", cursor: "pointer", whiteSpace: "nowrap", flexShrink: 0 }}
+              >
+                {dim.name}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Desktop: side-by-side */}
+        <div className="hidden lg:flex flex-row items-center gap-10 px-8 py-8">
+          <PhysicsWheel variant="feed" autoWobble />
+          <div className="flex-1 min-w-0">
+            <p style={{ fontSize: 22, fontWeight: 700, color: "#1a1a1a", marginBottom: 6 }}>
+              8 Dimensions of Wellness
+            </p>
+            <p style={{ fontSize: 14, color: "#888", lineHeight: 1.6, marginBottom: 20 }}>
+              Explore your wellness journey at Maryville University
+            </p>
+            <div className="flex flex-wrap gap-2 mb-4">
+              {DIMENSIONS.map(dim => (
+                <button
+                  key={dim.name}
+                  onClick={() => console.log("Navigate to", dim.name)}
+                  style={{ background: dim.color, color: "#fff", border: "none", borderRadius: 999, padding: "6px 14px", fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", cursor: "pointer" }}
+                >
+                  {dim.name}
+                </button>
+              ))}
+            </div>
+            <p style={{ fontSize: 11, color: "#bbb" }}>Drag the wheel to explore</p>
+          </div>
         </div>
       </div>
 

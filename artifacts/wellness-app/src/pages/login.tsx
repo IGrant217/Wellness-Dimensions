@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useLocation } from "wouter";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -32,7 +31,7 @@ type RegisterForm = z.infer<typeof registerSchema>;
 export default function Login() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
-  
+
   const loginMutation = useLogin();
   const registerMutation = useRegister();
 
@@ -55,11 +54,7 @@ export default function Login() {
         setLocation("/");
       },
       onError: () => {
-        toast({
-          title: "Login failed",
-          description: "Invalid email or password. Please try again.",
-          variant: "destructive",
-        });
+        toast({ title: "Login failed", description: "Invalid email or password. Please try again.", variant: "destructive" });
       },
     });
   };
@@ -73,30 +68,31 @@ export default function Login() {
         setLocation("/");
       },
       onError: () => {
-        toast({
-          title: "Registration failed",
-          description: "Could not create account. Email may already be in use.",
-          variant: "destructive",
-        });
+        toast({ title: "Registration failed", description: "Could not create account. Email may already be in use.", variant: "destructive" });
       },
     });
   };
 
   return (
-    <div className="min-h-screen flex flex-col md:flex-row bg-background">
-      {/* Wheel Section */}
-      <div className="w-full md:w-1/2 flex flex-col items-center justify-center bg-gradient-to-br from-slate-900 to-slate-800 p-8 md:p-12 min-h-[360px]">
-        <PhysicsWheel size={380} autoWobble={true} />
-        <p style={{ color: "rgba(255,255,255,0.45)", fontSize: 12, marginTop: 20, letterSpacing: "0.12em", textTransform: "uppercase" }}>
-          Drag to spin · Double-tap center to reset
+    <div className="min-h-screen flex flex-col lg:grid lg:grid-cols-2">
+
+      {/* ── Left — Wheel ─────────────────────────────────────────────── */}
+      <div className="flex flex-col items-center justify-center bg-[#fafafa] px-6 py-12 lg:min-h-screen">
+        <PhysicsWheel variant="login" autoWobble />
+
+        <p className="mt-6 font-bold text-[#1a1a1a] text-center text-base md:text-lg lg:text-xl xl:text-2xl">
+          8 Dimensions of Wellness
         </p>
-        <p style={{ color: "rgba(255,255,255,0.25)", fontSize: 11, marginTop: 6, letterSpacing: "0.1em", textTransform: "uppercase" }}>
+        <p className="mt-1 text-[13px] text-[#888] text-center">
           Maryville University
+        </p>
+        <p className="mt-2 text-[11px] text-[#bbb] text-center tracking-wide">
+          Drag to spin · Double-tap center to reset
         </p>
       </div>
 
-      {/* Form Section */}
-      <div className="w-full md:w-1/2 flex items-center justify-center p-4">
+      {/* ── Right — Form ─────────────────────────────────────────────── */}
+      <div className="flex items-center justify-center bg-white px-4 py-10 lg:min-h-screen">
         <Card className="w-full max-w-md border-none shadow-xl">
           <CardHeader className="text-center">
             <CardTitle className="text-3xl font-bold tracking-tight text-primary">8 Dimensions</CardTitle>
@@ -108,7 +104,7 @@ export default function Login() {
                 <TabsTrigger value="login" data-testid="tab-login">Login</TabsTrigger>
                 <TabsTrigger value="register" data-testid="tab-register">Register</TabsTrigger>
               </TabsList>
-              
+
               <TabsContent value="login">
                 <form onSubmit={loginForm.handleSubmit(onLogin)} className="space-y-4">
                   <div className="space-y-2">
@@ -131,7 +127,7 @@ export default function Login() {
                   </Button>
                 </form>
               </TabsContent>
-              
+
               <TabsContent value="register">
                 <form onSubmit={registerForm.handleSubmit(onRegister)} className="space-y-4">
                   <div className="space-y-2">

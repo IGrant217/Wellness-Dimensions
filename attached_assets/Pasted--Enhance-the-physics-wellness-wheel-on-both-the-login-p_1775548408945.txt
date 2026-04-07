@@ -1,0 +1,254 @@
+
+Enhance the physics wellness wheel on both the login page and the feed page. Make it bigger and fully responsive — scales perfectly on any screen size from phone to tablet to laptop. No other changes to any other part of the app.
+
+RESPONSIVE SIZING SYSTEM
+Create a shared sizing utility used by both the login and feed wheel:
+typescriptfunction getWheelSize(): number {
+  const vw = window.innerWidth
+  const vh = window.innerHeight
+
+  if (vw >= 1440) return 520        // large desktop
+  if (vw >= 1200) return 460        // desktop
+  if (vw >= 1024) return 420        // laptop
+  if (vw >= 768)  return 380        // tablet
+  if (vw >= 480)  return Math.min(vw - 40, 340)   // large phone
+  return Math.min(vw - 32, 300)     // small phone
+}
+Use this inside PhysicsWheel.tsx on mount and on window resize:
+typescriptconst [wheelSize, setWheelSize] = useState(getWheelSize())
+
+useEffect(() => {
+  const handleResize = () => setWheelSize(getWheelSize())
+  window.addEventListener('resize', handleResize)
+  return () => window.removeEventListener('resize', handleResize)
+}, [])
+When wheelSize changes, reinitialize the canvas with the new size including device pixel ratio scaling.
+
+LOGIN PAGE WHEEL
+Size:
+
+Mobile (under 480px): min(screenWidth - 32px, 300px)
+Large phone (480–767px): 340px
+Tablet (768–1023px): 400px
+Laptop (1024–1199px): 460px
+Desktop (1200–1439px): 500px
+Large desktop (1440px+): 560px
+
+Layout on login page:
+The login page should use this responsive layout:
+Mobile — stacked vertical:
+┌────────────────────────┐
+│                        │
+│    [Wheel - 300px]     │
+│                        │
+│  8 Dimensions of       │
+│  Wellness              │
+│  Maryville University  │
+│                        │
+│  ┌──────────────────┐  │
+│  │   Login Form     │  │
+│  └──────────────────┘  │
+└────────────────────────┘
+Laptop/Desktop — side by side:
+┌──────────────────────────────────────────────────┐
+│                                                  │
+│   [Wheel - 460-560px]    │   Login Form          │
+│   left half of screen    │   right half          │
+│   centered vertically    │   centered vertically  │
+│                          │                       │
+└──────────────────────────────────────────────────┘
+On laptop and desktop (1024px+):
+
+Two column layout: display: grid; grid-template-columns: 1fr 1fr
+Left column: wheel centered with title below
+Right column: login form card
+Both columns: align-items: center; justify-content: center
+Min height: 100vh
+Left column background: very subtle #fafafa
+Right column background: #ffffff
+
+On mobile and tablet:
+
+Single column stacked
+Wheel on top, form below
+Wheel centered horizontally
+
+Login page wheel title (below wheel):
+
+"8 Dimensions of Wellness" — responsive font size:
+
+Mobile: 16px
+Tablet: 18px
+Desktop: 22px
+
+
+Font weight 700, color #1a1a1a, centered
+"Maryville University" below — 13px gray, centered
+"Drag to spin" hint — 11px #bbb, centered, below subtitle
+
+
+FEED PAGE WHEEL
+Size:
+
+Mobile (under 480px): min(screenWidth - 48px, 280px)
+Large phone (480–767px): 320px
+Tablet (768–1023px): 380px
+Laptop (1024–1199px): 440px
+Desktop (1200px+): 480px
+
+Feed hero card layout:
+Mobile:
+┌────────────────────────────┐
+│  padding: 20px 16px        │
+│                            │
+│      [Wheel centered]      │
+│         280-320px          │
+│                            │
+│   8 Dimensions of Wellness │  14px bold centered
+│   Maryville University     │  12px gray centered
+│                            │
+│ [Env] [Emo] [Fin] [Soc].. │  pill scroll row
+└────────────────────────────┘
+Tablet:
+┌────────────────────────────────────┐
+│  padding: 28px 24px                │
+│                                    │
+│         [Wheel centered]           │
+│            380px                   │
+│                                    │
+│     8 Dimensions of Wellness       │  16px bold
+│     Maryville University           │  13px gray
+│                                    │
+│  [Env] [Emo] [Fin] [Soc] [Bel].. │
+└────────────────────────────────────┘
+Laptop / Desktop:
+┌────────────────────────────────────────────────┐
+│  Two column inside the card                    │
+│                                                │
+│   [Wheel 440-480px]  │  Title + description   │
+│   left side          │  + pill row             │
+│   centered           │  centered vertically    │
+└────────────────────────────────────────────────┘
+On desktop inside the feed hero card:
+
+display: flex; flex-direction: row; align-items: center; gap: 40px
+Wheel takes flex: 0 0 auto
+Right side takes flex: 1
+Right side shows:
+
+"8 Dimensions of Wellness" — 22px bold #1a1a1a
+"Explore your wellness journey at Maryville University" — 14px #888 line-height 1.6
+Dimension pill row (wraps on desktop, doesn't scroll)
+"Drag the wheel to explore" hint — 11px #bbb
+
+
+
+
+CANVAS REINITIALIZE ON RESIZE
+When window resizes and wheel size changes reinitialize the canvas cleanly:
+typescriptuseEffect(() => {
+  const canvas = canvasRef.current
+  if (!canvas) return
+
+  const dpr = window.devicePixelRatio || 1
+  canvas.width = wheelSize * dpr
+  canvas.height = wheelSize * dpr
+  canvas.style.width = `${wheelSize}px`
+  canvas.style.height = `${wheelSize}px`
+
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return
+  ctx.scale(dpr, dpr)
+  ctxRef.current = ctx
+
+  // Update physics center point
+  physicsRef.current.cx = wheelSize / 2
+  physicsRef.current.cy = wheelSize / 2
+
+  // Update petal dimensions proportionally
+  const scale = wheelSize / 320  // 320 is base size
+  physicsRef.current.innerRadius = 68 * scale
+  physicsRef.current.petalLength = 200 * scale
+  physicsRef.current.petalHalfWidth = 75 * scale
+  physicsRef.current.labelRadius = 148 * scale
+  physicsRef.current.fontSize = Math.max(9, Math.round(11 * scale))
+
+}, [wheelSize])
+
+FONT SIZE SCALING
+Petal label font size scales with wheel size:
+typescriptconst baseFontSize = 11  // at 320px wheel
+const fontSize = Math.max(9, Math.round(baseFontSize * (wheelSize / 320)))
+// Result:
+// 300px wheel → 10px
+// 380px wheel → 13px
+// 460px wheel → 16px
+// 560px wheel → 19px
+Center circle text also scales:
+typescriptconst centerFontSize = Math.max(7, Math.round(9 * (wheelSize / 320)))
+const mFontSize = Math.max(16, Math.round(22 * (wheelSize / 320)))
+
+TOUCH TARGET SCALING
+Hit detection scales with wheel size:
+typescriptconst scale = wheelSize / 320
+const innerRadius = 68 * scale
+const outerRadius = 200 * scale
+
+// Use these in hit detection:
+// click inside innerRadius = center circle
+// click between innerRadius and outerRadius = petal
+// click outside outerRadius = no hit
+
+SMOOTH RESIZE TRANSITION
+When the window is resized add a smooth transition so the wheel doesn't jump:
+typescript// Debounce resize by 150ms
+let resizeTimer: ReturnType<typeof setTimeout>
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer)
+  resizeTimer = setTimeout(() => {
+    setWheelSize(getWheelSize())
+  }, 150)
+})
+
+CSS RESPONSIVE WRAPPER
+Wrap the canvas in a div that constrains it properly on all sizes:
+typescript<div style={{
+  width: wheelSize,
+  height: wheelSize,
+  maxWidth: '100%',
+  margin: '0 auto',
+  flexShrink: 0,
+}}>
+  <canvas
+    ref={canvasRef}
+    style={{
+      width: '100%',
+      height: '100%',
+      cursor: 'grab',
+      display: 'block',
+      borderRadius: '50%',
+    }}
+  />
+</div>
+
+BREAKPOINT REFERENCE
+typescript// Use these consistently across both pages
+const BREAKPOINTS = {
+  sm: 480,    // large phone
+  md: 768,    // tablet
+  lg: 1024,   // laptop
+  xl: 1200,   // desktop
+  xxl: 1440,  // large desktop
+}
+
+WHAT NOT TO CHANGE
+
+Do NOT modify sidebar
+Do NOT modify feed posts or stories
+Do NOT modify floating wheel widget
+Do NOT modify events page
+Do NOT modify academic page
+Do NOT modify journal themes
+Do NOT modify routing or auth
+Do NOT change physics values — only size changes
+ONLY change the sizing and layout of the wheel on login and feed pages
