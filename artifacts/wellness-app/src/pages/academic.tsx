@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Loader2, BookOpen, ExternalLink, Plus, X, Star, Clock, Play, Pause, Square } from "lucide-react";
+import { Loader2, BookOpen, ExternalLink, Plus, X, Star, Clock, Play, Pause, Square, TrendingUp, AlertTriangle, Clock3 } from "lucide-react";
 import {
   useGetDimensionScores, useLogDimensionScore, getGetDimensionScoresQueryKey,
   useGetAcademicResources, useGetDeadlines, useCreateDeadline, useDeleteDeadline,
@@ -27,6 +27,106 @@ const CLASS_COLORS = ["#C8102E", "#374151", "#2196F3", "#4CAF50", "#9C27B0", "#F
 type Tab = "overview" | "classes" | "study";
 type ClassView = "week" | "list";
 
+/* ─── card shell ─────────────────────────────────────────────────────── */
+function ACard({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  return (
+    <div
+      className={className}
+      style={{ background: "#fff", borderRadius: 12, boxShadow: "0 1px 4px rgba(0,0,0,0.06)", padding: "20px 24px", marginBottom: 16 }}
+    >
+      {children}
+    </div>
+  );
+}
+
+/* ─── Add Deadline Modal ─────────────────────────────────────────────── */
+function AddDeadlineModal({ open, onClose, onSave, isPending }: {
+  open: boolean; onClose: () => void;
+  onSave: (form: { assignmentName: string; courseCode: string; dueDate: string; priority: string }) => void;
+  isPending: boolean;
+}) {
+  const [form, setForm] = useState({ assignmentName: "", courseCode: "", dueDate: "", priority: "Low" });
+
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    document.addEventListener("keydown", handler);
+    return () => document.removeEventListener("keydown", handler);
+  }, [onClose]);
+
+  if (!open) return null;
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center"
+      style={{ background: "rgba(0,0,0,0.5)" }}
+      onClick={onClose}
+    >
+      <div
+        style={{ width: 400, background: "#fff", borderRadius: 16, padding: 28, boxShadow: "0 20px 60px rgba(0,0,0,0.2)" }}
+        onClick={e => e.stopPropagation()}
+      >
+        <div style={{ fontSize: 18, fontWeight: 700, color: "#1a1a1a", marginBottom: 20 }}>Add Deadline</div>
+        <div className="space-y-4">
+          <div>
+            <label style={{ fontSize: 13, fontWeight: 500, color: "#555", display: "block", marginBottom: 6 }}>Assignment Name</label>
+            <input
+              value={form.assignmentName}
+              onChange={e => setForm(f => ({ ...f, assignmentName: e.target.value }))}
+              placeholder="Research Paper"
+              style={{ width: "100%", padding: "10px 12px", borderRadius: 8, border: "1px solid #e5e7eb", fontSize: 14, outline: "none", boxSizing: "border-box" }}
+            />
+          </div>
+          <div>
+            <label style={{ fontSize: 13, fontWeight: 500, color: "#555", display: "block", marginBottom: 6 }}>Course Code</label>
+            <input
+              value={form.courseCode}
+              onChange={e => setForm(f => ({ ...f, courseCode: e.target.value }))}
+              placeholder="PSY 301"
+              style={{ width: "100%", padding: "10px 12px", borderRadius: 8, border: "1px solid #e5e7eb", fontSize: 14, outline: "none", boxSizing: "border-box" }}
+            />
+          </div>
+          <div>
+            <label style={{ fontSize: 13, fontWeight: 500, color: "#555", display: "block", marginBottom: 6 }}>Due Date</label>
+            <input
+              type="date"
+              value={form.dueDate}
+              onChange={e => setForm(f => ({ ...f, dueDate: e.target.value }))}
+              style={{ width: "100%", padding: "10px 12px", borderRadius: 8, border: "1px solid #e5e7eb", fontSize: 14, outline: "none", boxSizing: "border-box" }}
+            />
+          </div>
+          <div>
+            <label style={{ fontSize: 13, fontWeight: 500, color: "#555", display: "block", marginBottom: 6 }}>Priority</label>
+            <select
+              value={form.priority}
+              onChange={e => setForm(f => ({ ...f, priority: e.target.value }))}
+              style={{ width: "100%", padding: "10px 12px", borderRadius: 8, border: "1px solid #e5e7eb", fontSize: 14, outline: "none", background: "#fff", boxSizing: "border-box" }}
+            >
+              <option>Low</option>
+              <option>Medium</option>
+              <option>High</option>
+            </select>
+          </div>
+        </div>
+        <div className="flex gap-3 mt-6">
+          <button
+            onClick={onClose}
+            style={{ flex: 1, padding: "10px 0", borderRadius: 8, border: "1px solid #e5e7eb", background: "#fff", color: "#555", fontSize: 14, fontWeight: 500, cursor: "pointer" }}
+          >
+            Cancel
+          </button>
+          <button
+            onClick={() => onSave(form)}
+            disabled={isPending}
+            style={{ flex: 1, padding: "10px 0", borderRadius: 8, border: "none", background: "#c0392b", color: "#fff", fontSize: 14, fontWeight: 500, cursor: "pointer", opacity: isPending ? 0.7 : 1 }}
+          >
+            {isPending ? "Saving…" : "Save"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── Overview Tab ───────────────────────────────────────────────────── */
 function OverviewTab() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -34,27 +134,41 @@ function OverviewTab() {
   const { data: deadlines, isLoading: deadlinesLoading } = useGetDeadlines();
   const createDeadline = useCreateDeadline();
   const deleteDeadline = useDeleteDeadline();
-  const [open, setOpen] = useState(false);
-  const [form, setForm] = useState({ assignmentName: "", courseCode: "", dueDate: "" });
+  const [modalOpen, setModalOpen] = useState(false);
 
   const stressLevel = (() => {
     const count = deadlines?.filter(d => differenceInDays(new Date(d.dueDate), new Date()) <= 7).length ?? 0;
-    if (count >= 4) return { label: "High Stress 🔥", color: "bg-red-50 border-red-200 text-red-800", msg: "You have many deadlines soon. Prioritize and reach out to your RA or academic advisor." };
-    if (count >= 2) return { label: "Medium Stress ⚠️", color: "bg-yellow-50 border-yellow-200 text-yellow-800", msg: "A few things due soon. Plan your time carefully and avoid cramming." };
-    return { label: "Low Stress 📈", color: "bg-green-50 border-green-200 text-green-800", msg: "Great! Maintain your current pace and stay proactive." };
+    if (count >= 4) return {
+      label: "High Stress", msg: "You have many deadlines soon. Prioritize and reach out to your RA or academic advisor.",
+      bg: "#fff5f5", iconBg: "#fecaca", iconColor: "#c0392b", textColor: "#c0392b", icon: "high",
+    };
+    if (count >= 2) return {
+      label: "Medium Stress", msg: "A few things due soon. Plan your time carefully and avoid cramming.",
+      bg: "#fffbf0", iconBg: "#fde68a", iconColor: "#D4820A", textColor: "#D4820A", icon: "medium",
+    };
+    return {
+      label: "Low Stress", msg: "Great! Maintain your current pace and stay proactive.",
+      bg: "#f0faf4", iconBg: "#bbf7d0", iconColor: "#27825A", textColor: "#27825A", icon: "low",
+    };
   })();
 
-  const handleSave = () => {
+  const upcomingCount = deadlines?.filter(d => differenceInDays(new Date(d.dueDate), new Date()) >= 0).length ?? 0;
+
+  const thisWeekDeadlines = deadlines?.filter(d => {
+    const days = differenceInDays(new Date(d.dueDate), new Date());
+    return days >= 0 && days <= 7;
+  }) ?? [];
+
+  const handleSave = (form: { assignmentName: string; courseCode: string; dueDate: string; priority: string }) => {
     if (!form.assignmentName || !form.courseCode || !form.dueDate) {
       toast({ title: "Please fill in all fields", variant: "destructive" });
       return;
     }
-    createDeadline.mutate({ data: form }, {
+    createDeadline.mutate({ data: { assignmentName: form.assignmentName, courseCode: form.courseCode, dueDate: form.dueDate } }, {
       onSuccess: () => {
         toast({ title: "Deadline added!" });
         queryClient.invalidateQueries({ queryKey: getGetDeadlinesQueryKey() });
-        setOpen(false);
-        setForm({ assignmentName: "", courseCode: "", dueDate: "" });
+        setModalOpen(false);
       },
     });
   };
@@ -66,115 +180,208 @@ function OverviewTab() {
   };
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h2 className="text-lg font-bold mb-4">Quick Access</h2>
-        {resourcesLoading ? (
-          <div className="flex justify-center py-4"><Loader2 className="animate-spin w-6 h-6 text-muted-foreground" /></div>
-        ) : (
-          <div className="grid grid-cols-2 gap-3">
-            {resources?.map(link => (
+    <div>
+      <AddDeadlineModal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        onSave={handleSave}
+        isPending={createDeadline.isPending}
+      />
+
+      {/* Quick Access */}
+      {!resourcesLoading && resources && resources.length > 0 && (
+        <ACard>
+          <div style={{ fontSize: 15, fontWeight: 600, color: "#1a1a1a", marginBottom: 12 }}>Quick Access</div>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+            {resources.map(link => (
               <a
                 key={link.title}
                 href={link.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-3 bg-white rounded-xl p-4 border border-rose-100 hover:shadow-md hover:border-primary/30 transition-all group"
+                style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 14px", borderRadius: 10, border: "1px solid #f0f0f0", background: "#fafafa", textDecoration: "none", transition: "box-shadow 0.15s" }}
+                onMouseEnter={e => (e.currentTarget.style.boxShadow = "0 2px 8px rgba(0,0,0,0.08)")}
+                onMouseLeave={e => (e.currentTarget.style.boxShadow = "none")}
               >
-                <div className="w-10 h-10 rounded-lg bg-rose-50 flex items-center justify-center text-xl shrink-0">
+                <div style={{ width: 36, height: 36, borderRadius: 8, background: "#fee2e2", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, flexShrink: 0 }}>
                   {link.icon}
                 </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-1">
-                    <p className="font-bold text-sm truncate">{link.title}</p>
-                    <ExternalLink className="w-3 h-3 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontSize: 13, fontWeight: 600, color: "#1a1a1a", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                    {link.title}
                   </div>
-                  <p className="text-xs text-muted-foreground truncate">{link.subtitle}</p>
+                  <div style={{ fontSize: 11, color: "#888", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                    {link.subtitle}
+                  </div>
                 </div>
               </a>
             ))}
           </div>
-        )}
+        </ACard>
+      )}
+
+      {/* Quick Stats Row */}
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12, marginBottom: 16 }}>
+        {[
+          { label: "GPA", value: "3.8", sub: "current semester" },
+          { label: "Deadlines", value: String(upcomingCount), sub: "upcoming" },
+          { label: "Sessions", value: String(deadlines?.length ?? 0), sub: "logged" },
+        ].map(stat => (
+          <div key={stat.label} style={{ background: "#fff", borderRadius: 10, padding: "14px 16px", boxShadow: "0 1px 4px rgba(0,0,0,0.06)" }}>
+            <div style={{ fontSize: 11, color: "#aaa", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 4 }}>{stat.label}</div>
+            <div style={{ fontSize: 22, fontWeight: 700, color: "#1a1a1a", lineHeight: 1 }}>{stat.value}</div>
+            <div style={{ fontSize: 11, color: "#aaa", marginTop: 3 }}>{stat.sub}</div>
+          </div>
+        ))}
       </div>
 
-      <div>
-        <div className="flex items-center justify-between mb-3">
+      {/* Academic Stress Tracker Card */}
+      <ACard>
+        {/* Header */}
+        <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: 14 }}>
           <div>
-            <h2 className="text-lg font-bold">Academic Stress Tracker</h2>
-            <p className="text-xs text-muted-foreground">Monitor your workload and plan ahead</p>
+            <div style={{ fontSize: 16, fontWeight: 600, color: "#1a1a1a" }}>Academic Stress Tracker</div>
+            <div style={{ fontSize: 13, color: "#888", marginTop: 2 }}>Monitor your workload and plan ahead</div>
           </div>
-          <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
-              <Button size="sm" className="bg-primary text-white">
-                <Plus className="w-4 h-4 mr-1" /> Add Deadline
-              </Button>
-            </DialogTrigger>
-            <DialogContent>
-              <DialogHeader><DialogTitle>Add Deadline</DialogTitle></DialogHeader>
-              <div className="space-y-4 pt-2">
-                <div>
-                  <Label>Assignment Name</Label>
-                  <Input value={form.assignmentName} onChange={e => setForm(f => ({ ...f, assignmentName: e.target.value }))} placeholder="Research Paper" />
-                </div>
-                <div>
-                  <Label>Course Code</Label>
-                  <Input value={form.courseCode} onChange={e => setForm(f => ({ ...f, courseCode: e.target.value }))} placeholder="PSY 301" />
-                </div>
-                <div>
-                  <Label>Due Date</Label>
-                  <Input type="date" value={form.dueDate} onChange={e => setForm(f => ({ ...f, dueDate: e.target.value }))} />
-                </div>
-                <Button className="w-full" onClick={handleSave} disabled={createDeadline.isPending}>
-                  {createDeadline.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Save
-                </Button>
-              </div>
-            </DialogContent>
-          </Dialog>
+          <button
+            onClick={() => setModalOpen(true)}
+            style={{ padding: "8px 16px", borderRadius: 8, border: "none", background: "#c0392b", color: "#fff", fontSize: 13, fontWeight: 500, cursor: "pointer", whiteSpace: "nowrap" }}
+          >
+            + Add Deadline
+          </button>
         </div>
 
-        <div className={`rounded-xl border p-4 mb-4 ${stressLevel.color}`}>
-          <p className="font-bold">{stressLevel.label}</p>
-          <p className="text-sm mt-1">{stressLevel.msg}</p>
+        {/* Stress Banner */}
+        <div style={{ background: stressLevel.bg, borderRadius: 10, padding: "14px 16px", display: "flex", alignItems: "center", gap: 12, marginBottom: 14 }}>
+          <div style={{ width: 32, height: 32, borderRadius: "50%", background: stressLevel.iconBg, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+            {stressLevel.icon === "low" && <TrendingUp style={{ width: 16, height: 16, color: stressLevel.iconColor }} />}
+            {stressLevel.icon === "medium" && <AlertTriangle style={{ width: 16, height: 16, color: stressLevel.iconColor }} />}
+            {stressLevel.icon === "high" && <AlertTriangle style={{ width: 16, height: 16, color: stressLevel.iconColor }} />}
+          </div>
+          <div>
+            <div style={{ fontSize: 14, fontWeight: 600, color: stressLevel.textColor }}>{stressLevel.label}</div>
+            <div style={{ fontSize: 13, color: "#555", marginTop: 2 }}>{stressLevel.msg}</div>
+          </div>
         </div>
 
+        {/* Deadline items */}
         {deadlinesLoading ? (
-          <div className="flex justify-center py-6"><Loader2 className="animate-spin w-6 h-6 text-muted-foreground" /></div>
+          <div style={{ display: "flex", justifyContent: "center", padding: "24px 0" }}>
+            <Loader2 className="animate-spin w-6 h-6" style={{ color: "#c0392b" }} />
+          </div>
         ) : deadlines && deadlines.length > 0 ? (
-          <div className="space-y-2">
+          <div>
             {deadlines.map(d => {
               const daysLeft = differenceInDays(new Date(d.dueDate), new Date());
               const urgent = daysLeft <= 3;
+              const dateLabel = (() => {
+                try { return format(parseISO(d.dueDate), "MMM d"); } catch { return d.dueDate; }
+              })();
               return (
-                <div key={d.id} className="flex items-center justify-between bg-white rounded-xl border border-border p-3 hover:shadow-sm transition-shadow">
+                <div
+                  key={d.id}
+                  style={{ background: "#fafafa", border: "1px solid #f0f0f0", borderRadius: 10, padding: "12px 16px", marginBottom: 8, display: "flex", alignItems: "center", justifyContent: "space-between" }}
+                >
                   <div>
-                    <p className="font-bold text-sm">{d.assignmentName}</p>
-                    <p className="text-xs text-muted-foreground">{d.courseCode}</p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <div className="text-right">
-                      <p className="text-xs text-muted-foreground">{d.dueDate}</p>
-                      <Badge variant="outline" className={urgent ? "border-red-300 text-red-700 bg-red-50" : "border-gray-200 text-gray-500"}>
-                        {daysLeft < 0 ? `Overdue by ${Math.abs(daysLeft)}d` : `Due in ${daysLeft}d`}
-                      </Badge>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
+                      <span style={{ fontSize: 14, fontWeight: 700, color: "#1a1a1a" }}>{d.assignmentName}</span>
+                      <span style={{ fontSize: 11, color: "#666", background: "#f0f0f0", padding: "2px 8px", borderRadius: 6 }}>{d.courseCode}</span>
                     </div>
-                    <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-destructive" onClick={() => handleDelete(d.id)}>
-                      <X className="w-4 h-4" />
-                    </Button>
+                    <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "#888" }}>
+                      <span>📅 {dateLabel}</span>
+                      <span style={{ color: "#ddd" }}>•</span>
+                      <span style={{ color: daysLeft < 0 ? "#c0392b" : urgent ? "#c0392b" : "#888", fontWeight: daysLeft < 0 || urgent ? 500 : 400 }}>
+                        {daysLeft < 0 ? `Overdue by ${Math.abs(daysLeft)} days` : daysLeft === 0 ? "Due today" : `Due in ${daysLeft} days`}
+                      </span>
+                    </div>
                   </div>
+                  <button
+                    onClick={() => handleDelete(d.id)}
+                    style={{ color: "#aaa", background: "none", border: "none", fontSize: 18, cursor: "pointer", lineHeight: 1, padding: "0 4px" }}
+                    onMouseEnter={e => (e.currentTarget.style.color = "#555")}
+                    onMouseLeave={e => (e.currentTarget.style.color = "#aaa")}
+                  >
+                    ×
+                  </button>
                 </div>
               );
             })}
           </div>
         ) : (
-          <p className="text-center text-muted-foreground py-6 text-sm">No deadlines yet. Add one above!</p>
+          <div style={{ textAlign: "center", padding: "24px 0" }}>
+            <div style={{ fontSize: 14, color: "#888", marginBottom: 10 }}>No deadlines added yet</div>
+            <button
+              onClick={() => setModalOpen(true)}
+              style={{ padding: "7px 16px", borderRadius: 8, border: "none", background: "#c0392b", color: "#fff", fontSize: 13, cursor: "pointer" }}
+            >
+              + Add your first deadline
+            </button>
+          </div>
         )}
-      </div>
+      </ACard>
+
+      {/* This Week's Deadlines Card */}
+      <ACard>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14 }}>
+          <Clock3 style={{ width: 20, height: 20, color: "#c0392b" }} />
+          <span style={{ fontSize: 18, fontWeight: 700, color: "#1a1a1a" }}>This Week's Deadlines</span>
+        </div>
+
+        {deadlinesLoading ? (
+          <div style={{ display: "flex", justifyContent: "center", padding: "16px 0" }}>
+            <Loader2 className="animate-spin w-6 h-6" style={{ color: "#c0392b" }} />
+          </div>
+        ) : thisWeekDeadlines.length === 0 ? (
+          <div style={{ textAlign: "center", color: "#aaa", fontSize: 13, padding: "20px 0" }}>
+            No deadlines this week 🎉
+          </div>
+        ) : (
+          <div>
+            {thisWeekDeadlines.map((d, i) => {
+              const daysLeft = differenceInDays(new Date(d.dueDate), new Date());
+              const dotColor = daysLeft <= 3 ? "#c0392b" : daysLeft <= 7 ? "#D4820A" : "#ccc";
+              const dateLabel = (() => {
+                try { return format(parseISO(d.dueDate), "MMM d"); } catch { return d.dueDate; }
+              })();
+              return (
+                <div
+                  key={d.id}
+                  style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 4px", borderBottom: i < thisWeekDeadlines.length - 1 ? "1px solid #f5f5f5" : "none" }}
+                >
+                  <div style={{ width: 12, height: 12, borderRadius: "50%", background: dotColor, flexShrink: 0 }} />
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: 14, fontWeight: 500, color: "#1a1a1a", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{d.assignmentName}</div>
+                    <div style={{ fontSize: 12, color: "#888" }}>{d.courseCode}</div>
+                  </div>
+                  <div style={{ textAlign: "right", flexShrink: 0 }}>
+                    <div style={{ fontSize: 13, color: "#1a1a1a" }}>{dateLabel}</div>
+                    <div style={{ fontSize: 12, color: daysLeft < 0 ? "#c0392b" : "#888" }}>
+                      {daysLeft < 0 ? `${daysLeft} days` : `${daysLeft} day${daysLeft !== 1 ? "s" : ""}`}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Canvas Connect Banner */}
+        <div
+          onClick={() => toast({ title: "Canvas integration coming soon!" })}
+          style={{ marginTop: 16, background: "#f5f5f5", borderRadius: 8, padding: "12px 16px", textAlign: "center", fontSize: 13, color: "#888", cursor: "pointer", transition: "background 0.15s" }}
+          onMouseEnter={e => (e.currentTarget.style.background = "#eeeeee")}
+          onMouseLeave={e => (e.currentTarget.style.background = "#f5f5f5")}
+        >
+          Connect Canvas for automatic assignment sync
+        </div>
+      </ACard>
 
       <AcademicChart />
     </div>
   );
 }
 
+/* ─── AcademicChart — unchanged ──────────────────────────────────────── */
 function AcademicChart() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -239,6 +446,7 @@ function AcademicChart() {
   );
 }
 
+/* ─── Classes Tab — unchanged ─────────────────────────────────────────── */
 function ClassesTab() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -407,6 +615,7 @@ function ClassesTab() {
   );
 }
 
+/* ─── Study Tracker Tab — unchanged ──────────────────────────────────── */
 function StudyTrackerTab() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -579,18 +788,20 @@ function StudyTrackerTab() {
   );
 }
 
+/* ─── Page wrapper ───────────────────────────────────────────────────── */
 export default function Academic() {
   const [tab, setTab] = useState<Tab>("overview");
 
   const tabs: { id: Tab; label: string; icon: string }[] = [
-    { id: "overview", label: "Overview", icon: "📊" },
-    { id: "classes", label: "Classes", icon: "📅" },
-    { id: "study", label: "Study Tracker", icon: "⏱" },
+    { id: "overview", label: "Overview",       icon: "📊" },
+    { id: "classes",  label: "Classes",         icon: "📅" },
+    { id: "study",    label: "Study Tracker",   icon: "⏱" },
   ];
 
   return (
-    <div className="max-w-4xl mx-auto">
-      <div className="mb-6">
+    <div className="max-w-4xl mx-auto" style={{ minHeight: "100vh" }}>
+      {/* Header */}
+      <div className="mb-5">
         <h1 className="text-3xl font-bold text-primary flex items-center gap-2">
           <BookOpen className="h-8 w-8" />
           Academic & Intellectual Wellness
@@ -598,7 +809,8 @@ export default function Academic() {
         <p className="text-muted-foreground mt-1">Grow your mind, manage your studies, and track your progress.</p>
       </div>
 
-      <div className="flex gap-2 mb-6 bg-muted/50 p-1 rounded-xl">
+      {/* Tab bar */}
+      <div className="flex gap-2 mb-5 bg-muted/50 p-1 rounded-xl">
         {tabs.map(t => (
           <button
             key={t.id}
@@ -613,9 +825,12 @@ export default function Academic() {
         ))}
       </div>
 
-      {tab === "overview" && <OverviewTab />}
-      {tab === "classes" && <ClassesTab />}
-      {tab === "study" && <StudyTrackerTab />}
+      {/* Tab content on light gray bg */}
+      <div style={{ background: "#f5f5f5", borderRadius: 16, padding: "4px 0" }}>
+        {tab === "overview" && <OverviewTab />}
+        {tab === "classes"  && <div className="p-1"><ClassesTab /></div>}
+        {tab === "study"    && <div className="p-1"><StudyTrackerTab /></div>}
+      </div>
     </div>
   );
 }

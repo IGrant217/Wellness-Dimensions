@@ -1,0 +1,173 @@
+Update the Academic page UI to match this exact design. Keep all existing functionality and data — only update the visual styling and layout.
+Overall Page Style
+
+Page background: #f5f5f5 (light gray)
+All sections are white cards with:
+
+border-radius: 12px
+background: #ffffff
+box-shadow: 0 1px 4px rgba(0,0,0,0.06)
+padding: 20px 24px
+margin-bottom: 16px
+
+
+No harsh borders — cards float on the gray background
+
+
+Card 1 — Academic Stress Tracker
+Header row
+
+Left side:
+
+Title: "Academic Stress Tracker" — 16px, font-weight 600, #1a1a1a
+Subtitle below: "Monitor your workload and plan ahead" — 13px, #888
+
+
+Right side:
+
+Red button: + Add Deadline
+Background: #c0392b, white text, 13px font-weight 500
+Padding: 8px 16px, border-radius: 8px
+No border, cursor pointer
+
+
+
+Stress Level Banner
+
+Full width, inside the card, below the header
+Background: very light green #f0faf4
+Border-radius: 10px
+Padding: 14px 16px
+Left side: small green trending-up arrow icon (↗) in a light green circle (32px)
+Right of icon:
+
+Stress level label: "Low Stress" — 14px, font-weight 600, green #27825A
+Description below: "Great! Maintain your current pace and stay proactive." — 13px, #555
+
+
+When stress is medium: yellow background #fffbf0, yellow icon, "Medium Stress" label
+When stress is high: light red background #fff5f5, red icon, "High Stress" label
+
+Deadline Items
+Each deadline row is a card inside the card:
+
+Background: #fafafa
+Border: 1px solid #f0f0f0
+Border-radius: 10px
+Padding: 12px 16px
+Margin-bottom: 8px
+Layout: left content + right × button
+
+Left content:
+
+Row 1: Assignment name in bold #1a1a1a 14px + course code pill (e.g. "PSY 301") — gray background #f0f0f0, gray text #666, 11px, padding 2px 8px, border-radius 6px, margin-left 8px
+Row 2: 📅 calendar icon + date (e.g. "Mar 9") in gray 12px + red dot separator + "Due in X days" in red #c0392b 12px font-weight 500
+
+Right side:
+
+× button — gray #aaa, no background, no border, 16px, cursor pointer
+Hover: darkens to #555
+
+Empty state (no deadlines)
+
+Centered gray text: "No deadlines added yet"
+Small red button below: "+ Add your first deadline"
+
+
+Card 2 — This Week's Deadlines
+Header row
+
+Red clock icon 🕐 (or SVG circle-clock in #c0392b) + "This Week's Deadlines" — 18px font-weight 700 #1a1a1a
+No right-side button
+
+Deadline list rows
+Each row:
+
+No card border — just a bottom divider 1px solid #f5f5f5
+Padding: 14px 4px
+Layout: left dot + content + right date
+
+Left: colored dot (12px circle)
+
+Red dot #c0392b = urgent (due within 3 days)
+Yellow dot #D4820A = soon (4–7 days)
+Gray dot #ccc = later
+
+Center:
+
+Assignment name: 14px font-weight 500 #1a1a1a
+Course code below: 12px #888
+
+Right:
+
+Date: "Mar 9" — 13px #1a1a1a right-aligned
+Days remaining: "-28 days" — 12px #888 right-aligned below date
+When overdue (negative days): show in red #c0392b
+
+Canvas Connect Banner
+
+At the bottom of this card
+Full width, gray background #f5f5f5, border-radius 8px
+Padding: 12px 16px
+Centered text: "Connect Canvas for automatic assignment sync" — 13px #888
+Cursor pointer, hover: background #eeeeee
+On click: show a toast "Canvas integration coming soon!"
+
+
+Card 3 — Quick Stats Row (add this above the stress tracker)
+Three equal-width metric cards in a row:
+┌─────────────┐ ┌─────────────┐ ┌─────────────┐
+│  GPA        │ │  Deadlines  │ │  Streak     │
+│  3.8        │ │  4 upcoming │ │  7 days     │
+└─────────────┘ └─────────────┘ └─────────────┘
+
+Each: white card, border-radius 10px, padding 14px 16px
+Label: 11px uppercase gray #aaa, letter-spacing 0.05em
+Value: 22px font-weight 700 #1a1a1a
+Sub-label: 11px gray #aaa
+Layout: 3 columns equal width with 12px gap
+
+
+Add Deadline Modal
+When user clicks "+ Add Deadline":
+
+Full screen overlay: rgba(0,0,0,0.5) backdrop
+White modal card centered: 400px wide, border-radius 16px, padding 28px
+Title: "Add Deadline" 18px bold
+Form fields:
+
+Assignment name — text input, full width
+Course code — text input (e.g. PSY 301)
+Due date — date picker input
+Priority — dropdown: Low / Medium / High
+
+
+Two buttons at bottom:
+
+Cancel — gray outlined button
+Save — red filled button #c0392b
+
+
+Clicking backdrop closes modal
+ESC key closes modal
+
+
+Responsive
+
+Desktop: all cards full width, stats row 3 columns
+Mobile (under 640px): stats row 3 columns still but smaller text, deadline items stack naturally
+
+
+Colors Reference
+Primary red:      #c0392b
+Green (low):      #27825A
+Green bg (low):   #f0faf4
+Yellow (medium):  #D4820A
+Yellow bg:        #fffbf0
+Red bg (high):    #fff5f5
+Card bg:          #ffffff
+Page bg:          #f5f5f5
+Border light:     #f0f0f0
+Text primary:     #1a1a1a
+Text secondary:   #888888
+Do not change any backend code, API calls, routing, authentication, sidebar, social feed, wellness wheel, or any other page. Only update the Academic page visual UI.
