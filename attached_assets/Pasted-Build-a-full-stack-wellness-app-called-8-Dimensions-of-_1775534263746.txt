@@ -1,0 +1,202 @@
+Build a full-stack wellness app called "8 Dimensions of Wellness" using a Python (Flask) backend and React frontend. This app is for college campus wellness, branded for Maryville University.
+
+---
+
+## BRANDING & DESIGN
+- App name: "8 Dimensions" with subtitle "OF WELLNESS" in smaller text below it
+- Tagline: "Your wellness journey, your way"
+- Primary color: Maryville red (#C8102E)
+- Clean white background, light gray card borders
+- Font: Inter or similar clean sans-serif
+- Left sidebar navigation (fixed, ~220px wide)
+- Floating action button (bottom-right corner): a colorful pinwheel/flower icon that opens the wellness wheel
+
+---
+
+## ANIMATED LOGIN PAGE (build this first)
+When a user first lands on the app:
+1. Screen starts dark/blank
+2. A large colorful 8-segment wellness wheel SPINS IN from center with smooth rotation + scale-up CSS keyframe animation (~1.5 seconds)
+3. Wheel slows to a stop, stays visible as a decorative background element
+4. Login form fades in over/below the wheel:
+   - App name "8 Dimensions of Wellness"
+   - Email + Password fields
+   - "Sign In" button (red)
+   - "Create Account" link
+5. Register page: Name, Email, Password
+
+---
+
+## NAVIGATION SIDEBAR (left side, white background)
+Active item has red pill/rounded-rectangle highlight with white text and home icon.
+Inactive items are dark gray text with icons.
+
+Sidebar items (in order):
+1. 🏠 Feed (home/default page)
+2. 📖 Journal
+3. 🎓 Academic
+4. 👥 Community
+5. 🎁 Rewards
+6. ✦ Room
+7. 📅 Events
+8. 📊 Insights
+9. 👤 Profile
+
+Top of sidebar: "8 Dimensions / OF WELLNESS" logo in red and dark text.
+
+---
+
+## PAGE 1: FEED (default landing page after login)
+
+### Stories Row (top of feed):
+- Horizontally scrollable row of circular avatar thumbnails
+- First item: a "+" button labeled "Check in"
+- Then user avatars with names underneath (Maya, Jordan, Priya, Alex, Sam, etc.)
+- Left/right scroll arrows on sides
+- Avatar circles are ~60px, with profile photos
+
+### Smart Ping Notification Card:
+- Yellow/amber background card with sun emoji icon
+- Bold title: "Ping: Go Outside 🌤️"
+- Subtitle in orange: "You've been inside for 3 hours"
+- Body text: wellness nudge message (e.g. "Your body could use a sunlight boost! Even 10 minutes outside can improve your focus and mood. Ready for a quick break?")
+- Two buttons: "Let's go! 🌤️" (full-width amber/yellow button) and "Later" (outline button)
+- Dismiss X button top-right
+
+### Social Feed Posts (below ping card):
+Each post card has:
+- User avatar (circular, ~48px) on left
+- Username (bold) + post type tag (colored badge: "Campus event" in green, "Mood update" in purple, "Went outside" in teal, etc.)
+- School name + timestamp below username (e.g. "UC Berkeley · 39d ago")
+- Post text body
+- Reaction row at bottom:
+  - "✨ React" button
+  - Emoji reaction counts (e.g. 🌟 8, 🌿 5, 💧 3)
+  - Total "X vibes" count on the right
+
+Sample posts to seed:
+1. Kai Nguyen | Campus event | "Just signed up for the campus meditation circle this Thursday. Anyone else going?" | 🌟8 🌿5 💧3 | 16 vibes
+2. Alex Rivera | Mood update | "Feeling genuinely good today for the first time in weeks. Small wins matter." | 🌟31 🌿14 💧8 | 59 vibes
+3. Maya Chen | Went outside | "Finally took a 20-min walk between classes today. The campus garden is so peaceful this time of year 🌿" | reactions + vibes
+
+---
+
+## PAGE 2: JOURNAL
+- Users can write journal entries
+- Each entry has: title, body, date, dimension tag (dropdown of the 8 dimensions)
+- List view of past entries, newest first
+- Edit and delete options
+- Search/filter by dimension
+
+---
+
+## PAGE 3: ACADEMIC
+- Academic wellness dimension page
+- Study tips, campus academic resources
+- User can log academic wellness score (1–10) for the day
+- Line chart showing score over last 30 days
+
+---
+
+## PAGE 4: COMMUNITY
+- Shared feed visible to all users (similar to Feed but filtered to community posts only)
+- Users can create posts, tag a dimension, react with emojis
+- Sort by: Latest, Most Vibes
+
+---
+
+## PAGE 5: REWARDS
+- Users earn points for:
+  - Daily check-ins
+  - Logging dimension scores
+  - Writing journal entries
+  - Reacting to community posts
+- Show point balance, badges earned, and a progress bar to next reward level
+- Leaderboard of top wellness contributors
+
+---
+
+## PAGE 6: ROOM
+- A personal wellness "room" or space — a visual dashboard
+- Shows the user's 8-dimension wellness wheel with their current scores
+- The wheel is a full interactive SVG: 8 colored wedges, each showing current score as fill level
+- Clicking a wedge navigates to that dimension's detail page
+
+---
+
+## PAGE 7: EVENTS
+- List of campus wellness events
+- Each event has: title, date/time, location, dimension tag, description
+- Users can RSVP
+- Filter by dimension or date
+- Seed with sample events (yoga, meditation circle, financial workshop, etc.)
+
+---
+
+## PAGE 8: INSIGHTS
+- Personal analytics dashboard
+- Bar or radar chart of current wellness scores across all 8 dimensions
+- Line chart of overall wellness score over time
+- Streak tracker: how many days in a row the user has checked in
+- "Most active dimension" and "Needs attention" callouts
+
+---
+
+## PAGE 9: PROFILE
+- User's name, avatar, school name
+- Edit profile info
+- Account settings
+- Logout button
+
+---
+
+## THE WELLNESS WHEEL (global floating button + Room page)
+- Floating pinwheel/gear icon in bottom-right corner of every page
+- Clicking it opens the full interactive 8-segment wellness wheel overlay
+- 8 colored wedges:
+  1. Physical – green (#4CAF50)
+  2. Emotional – yellow (#FFC107)
+  3. Social – pink (#E91E63)
+  4. Intellectual – blue (#2196F3)
+  5. Spiritual – purple (#9C27B0)
+  6. Environmental – teal (#009688)
+  7. Financial – orange (#FF5722)
+  8. Occupational – indigo (#3F51B5)
+- Each wedge hover: grows slightly, shows tooltip with 1-sentence description
+- Each wedge click: navigates to that dimension's detail/score page
+
+---
+
+## BACKEND API (Flask + SQLite via SQLAlchemy)
+Endpoints:
+- POST /api/auth/register
+- POST /api/auth/login
+- GET /api/user/profile
+- PUT /api/user/profile
+- GET/POST /api/feed/posts
+- POST /api/feed/posts/:id/react
+- GET/POST/PUT/DELETE /api/journal
+- GET/POST /api/scores (daily dimension scores, per user)
+- GET /api/insights (aggregated score history)
+- GET/POST /api/events
+- POST /api/events/:id/rsvp
+- GET /api/rewards (user points + badges)
+- GET/POST /api/community/posts
+
+---
+
+## AUTH
+- JWT tokens stored in localStorage
+- All routes except login/register are protected
+- Redirect to login if not authenticated
+
+---
+
+## EXTRA DETAILS
+- Seed database with realistic sample users, posts, events, and scores so app looks populated on first run
+- Toast notifications for actions (saved, posted, reacted, etc.)
+- Loading spinners during API calls
+- Fully mobile responsive — sidebar collapses to hamburger on small screens
+- App runs with a single Replit "Run" button — include .replit config that starts both Flask backend (port 5000) and React frontend (port 3000) using concurrently or a Procfile
+- Use Recharts or Chart.js for all data visualizations
+- Use Tailwind CSS for all styling
