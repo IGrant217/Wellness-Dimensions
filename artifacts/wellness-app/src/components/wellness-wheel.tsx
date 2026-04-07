@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { Loader2 } from "lucide-react";
-import { useGetCurrentScores } from "@workspace/api-client-react";
+import { useGetCurrentScores, getGetCurrentScoresQueryKey } from "@workspace/api-client-react";
 import { Dialog, DialogContent, DialogTrigger, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
@@ -30,7 +30,7 @@ const DIMENSION_DESCRIPTIONS: Record<string, string> = {
 
 const getDimensionPath = (dimension: string): string => {
   if (dimension === "intellectual") return "/academic";
-  return `/${dimension}`;
+  return "/insights";
 };
 
 interface ScoreItem {
@@ -127,7 +127,7 @@ export function FloatingWheelButton() {
   const [, navigate] = useLocation();
 
   const { data: scores, isLoading } = useGetCurrentScores({
-    query: { enabled: open },
+    query: { enabled: open, queryKey: getGetCurrentScoresQueryKey() },
   });
 
   return (

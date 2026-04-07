@@ -15,14 +15,14 @@ export default function Academic() {
   const [score, setScore] = useState([5]);
 
   const { data: scores, isLoading } = useGetDimensionScores(
-    { dimension: "Intellectual", days: 30 },
-    { query: { queryKey: getGetDimensionScoresQueryKey({ dimension: "Intellectual", days: 30 }) } }
+    { dimension: "intellectual", days: 30 },
+    { query: { queryKey: getGetDimensionScoresQueryKey({ dimension: "intellectual", days: 30 }) } }
   );
 
   const logMutation = useLogDimensionScore();
 
   const handleLogScore = () => {
-    logMutation.mutate({ data: { dimension: "Intellectual", score: score[0] } }, {
+    logMutation.mutate({ data: { dimension: "intellectual", score: score[0] } }, {
       onSuccess: () => {
         toast({ title: "Score logged successfully!" });
         queryClient.invalidateQueries({ queryKey: getGetDimensionScoresQueryKey() });

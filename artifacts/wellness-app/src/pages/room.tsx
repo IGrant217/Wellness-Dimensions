@@ -41,7 +41,7 @@ export default function Room() {
               size={400}
               interactive={true}
               onWedgeClick={(dim) => {
-                const path = dim === "intellectual" ? "/academic" : `/${dim}`;
+                const path = dim === "intellectual" ? "/academic" : "/insights";
                 navigate(path);
               }}
             />
