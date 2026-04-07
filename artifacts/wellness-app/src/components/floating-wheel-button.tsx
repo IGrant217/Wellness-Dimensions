@@ -1,1 +1,1 @@
-export * from "./wellness-wheel";
+export { WheelWidget as FloatingWheelButton } from "./WheelWidget";

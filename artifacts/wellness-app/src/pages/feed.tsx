@@ -6,6 +6,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
+import WheelHero from "@/components/WheelHero";
 
 const DIMENSION_PATHS: Record<string, string> = {
   intellectual: "/academic",
@@ -33,6 +34,8 @@ export default function Feed() {
 
   return (
     <div className="max-w-2xl mx-auto">
+      <WheelHero />
+
       <div className="mb-8">
         <h1 className="text-3xl font-bold mb-6">Home Feed</h1>
 

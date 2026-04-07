@@ -1,0 +1,197 @@
+Add an interactive 8 Dimensions of Wellness wheel to the app. It has two versions — a hero display on the home screen and a floating widget in the bottom right corner on every page.
+
+PART 1 — HOME PAGE HERO WHEEL
+On the home page, add a large slowly-rotating wellness wheel as a decorative hero element.
+Specs:
+
+Canvas size: 340px × 340px, centered on the page
+Rotates automatically and continuously: slow clockwise rotation, completing one full rotation every 20 seconds
+No interaction on the hero version — purely decorative
+Sits above the home feed content
+Below the wheel: title "8 Dimensions of Wellness" — 18px bold #1a1a1a, centered
+Below title: subtitle "Tap the wheel to explore" — 13px #888, centered
+
+Drawing the wheel on canvas:
+Draw 8 teardrop/droplet shaped petals using bezierCurveTo — NOT pie slices. Each petal:
+
+Starts wide at center base (inner radius 65px, half-width 72px)
+Tapers to a soft rounded point at outer tip (210px from center)
+Overlaps neighboring petals in a pinwheel/flower layered arrangement
+Drawn back-to-front (index 7 down to 0) so layering looks correct
+Flat solid fill, no gradients
+
+Petal colors clockwise from top:
+Environmental  #8B0000
+Emotional      #C0392B
+Financial      #D4820A
+Social         #27825A
+Belonging      #1A7A6E
+Purpose        #2C3E80
+Physical       #6B3080
+Academic       #8E1A72
+Center circle:
+
+White fill, radius 68px
+Red border #c0392b 3px
+Text line 1: "8 DIMENSIONS" — 8px bold red centered
+Text line 2: "OF WELLNESS" — 8px bold red centered
+Below text: M logo mark in red (two diagonal strokes meeting at bottom point like chevron/M shape)
+
+Petal labels:
+
+Each petal: dimension name in bold white uppercase
+Font: 700 10px system-ui
+Rotated radially along petal axis
+If text angle faces left (cos < 0) flip 180° so always readable
+Text shadow: rgba(0,0,0,0.4) blur 4px
+
+Animation:
+javascript// In useEffect, start rotation loop
+let rotation = -Math.PI / 2
+const SPEED = (2 * Math.PI) / (20 * 60) // full rotation in 20 seconds at 60fps
+
+function animate() {
+  rotation += SPEED
+  drawWheel(ctx, rotation)
+  rafId = requestAnimationFrame(animate)
+}
+Cleanup on unmount: cancelAnimationFrame(rafId)
+
+PART 2 — FLOATING WIDGET (bottom right, every page)
+A small circular button fixed to the bottom right of the screen on ALL pages. When clicked it expands into a full interactive spinning wheel overlay.
+Floating Button (collapsed state):
+
+Position: fixed, bottom: 88px, right: 20px (above the bottom nav bar)
+z-index: 9999
+Size: 56px × 56px circle
+White background
+Border: 2.5px solid #c0392b
+Box shadow: 0 4px 16px rgba(0,0,0,0.15)
+Inside: mini wheel SVG (the colorful pinwheel icon matching the second image uploaded — 8 colored petal segments arranged in a flower, multicolored)
+Subtle pulse animation: scale 1.0 → 1.06 → 1.0 over 2.5 seconds repeating
+On hover: shadow deepens, scale 1.05
+
+Mini wheel SVG inside button (40px × 40px):
+Draw using inline SVG with 8 small teardrop paths, one per dimension color, arranged radially. This is a static decorative icon — not a canvas.
+svg<!-- 8 colored segments arranged as a flower -->
+<svg width="40" height="40" viewBox="0 0 40 40">
+  <!-- Draw 8 small petal paths centered at 20,20 -->
+  <!-- Each rotated by 45deg increments -->
+  <!-- Colors: #8B0000, #C0392B, #D4820A, #27825A, #1A7A6E, #2C3E80, #6B3080, #8E1A72 -->
+  <!-- Center white circle radius 8px with red border -->
+</svg>
+Generate the 8 petals using transform="rotate(Ndeg, 20, 20)" where N = 0, 45, 90, 135, 180, 225, 270, 315.
+
+PART 3 — WHEEL OVERLAY (opens when floating button clicked)
+When the floating button is clicked, a full-screen overlay appears with the interactive spinning wheel.
+Backdrop:
+
+position: fixed, inset: 0, z-index: 10000
+Background: rgba(0, 0, 0, 0.82)
+Clicking backdrop closes overlay
+Fade in: opacity 0 → 1 over 200ms
+
+Wheel container:
+
+Centered on screen (flexbox center)
+Canvas: 460px × 460px (scales down on mobile to fit screen)
+Scale in animation: transform: scale(0.3) → scale(1.0) over 350ms ease-out
+
+Close button:
+
+Top right of overlay: × button
+White, 28px, no background, no border
+Closes overlay on click
+
+Wheel drawing (same as hero but larger and interactive):
+Center: CX=230, CY=230, innerRadius=68, petalLength=200, petalHalfWidth=75
+Intro animation on open:
+
+Wheel spins in: 1.5 full rotations easing out over 2 seconds
+After intro: wheel gently coasts then stops
+
+Spin interaction:
+
+User click-drags or touch-swipes to spin
+Track angle from canvas center for rotation delta
+On release: momentum continues, velocity × 0.985 per frame
+Decelerates smoothly to stop
+Track dragMoved boolean — only register click if mouse did not move
+
+Hover effect:
+
+Hovered petal extends outward 10px
+White overlay 18% opacity on hovered petal
+Cursor: pointer
+
+Petal click — for now goes NOWHERE:
+
+Detect which petal was clicked using radial hit testing
+Show a brief visual feedback: petal flashes brighter for 200ms
+Then do nothing (navigation will be added later)
+Log to console: console.log('Clicked:', dimensionName)
+
+Below the wheel:
+
+Hint text: "Drag to spin · Tap a petal to explore" — 13px white opacity 0.6
+Fades in after intro animation completes
+
+
+PART 4 — COMPONENT FILES TO CREATE
+Create these new files:
+artifacts/wellness-app/src/components/WellnessWheel.tsx
+
+Contains: drawPetal(), drawWheel(), hitTest() functions
+Exports: <WellnessWheel /> component (the canvas + all interaction logic)
+Props: size, interactive, autoRotate, rotationSpeed
+
+artifacts/wellness-app/src/components/WheelWidget.tsx
+
+Contains: floating button + overlay logic
+Uses WellnessWheel internally
+Manages open/close state
+Exports: <WheelWidget /> component
+
+artifacts/wellness-app/src/components/WheelHero.tsx
+
+Contains: the auto-rotating decorative hero version
+Uses WellnessWheel with interactive=false autoRotate=true
+Exports: <WheelHero /> component
+
+
+PART 5 — WHERE TO IMPORT THEM
+In the root layout file (wherever the sidebar and bottom nav are rendered — likely App.tsx or a Layout component):
+tsximport WheelWidget from './components/WheelWidget'
+
+// Add inside the layout, after everything else:
+<WheelWidget />
+On the Home page (artifacts/wellness-app/src/pages/Home.tsx or Feed.tsx):
+tsximport WheelHero from '../components/WheelHero'
+
+// Add near the top of the page content:
+<WheelHero />
+
+PART 6 — DIMENSION DATA (use in both components)
+typescriptexport const DIMENSIONS = [
+  { name: "Environmental", color: "#8B0000" },
+  { name: "Emotional",     color: "#C0392B" },
+  { name: "Financial",     color: "#D4820A" },
+  { name: "Social",        color: "#27825A" },
+  { name: "Belonging",     color: "#1A7A6E" },
+  { name: "Purpose",       color: "#2C3E80" },
+  { name: "Physical",      color: "#6B3080" },
+  { name: "Academic",      color: "#8E1A72" }
+]
+
+IMPORTANT RULES
+
+Do NOT modify the sidebar
+Do NOT modify the social feed
+Do NOT modify the Events page
+Do NOT modify the Academic page
+Do NOT modify any existing routes or auth
+Do NOT add navigation on petal click yet — just console.log for now
+The widget must appear on EVERY page automatically by being in the root layout
+On mobile: overlay wheel scales to fit screen width minus 32px padding
+Touch events use passive: false and e.preventDefault() to prevent scroll conflict
+
