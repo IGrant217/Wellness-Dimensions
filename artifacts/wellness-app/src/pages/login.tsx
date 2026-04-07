@@ -85,12 +85,19 @@ export default function Login() {
   return (
     <div className="min-h-screen flex flex-col md:flex-row bg-background">
       {/* Animated Wheel Section */}
-      <div className="w-full md:w-1/2 flex items-center justify-center bg-sidebar/50 p-8">
-        <div className="relative w-64 h-64 md:w-96 md:h-96 animate-spin-in">
+      <div className="w-full md:w-1/2 flex flex-col items-center justify-center bg-gradient-to-br from-slate-900 to-slate-800 p-8 md:p-12 min-h-[320px]">
+        <div className="animate-spin-in" style={{ width: 'min(460px, 82vw)', height: 'min(460px, 82vw)' }}>
           <div style={{ animation: 'slowSpin 20s linear infinite', transformOrigin: 'center center', width: '100%', height: '100%' }}>
-            <img src={wheelImg} alt="8 Dimensions of Wellness" className="w-full h-full drop-shadow-xl" />
+            <img
+              src={wheelImg}
+              alt="8 Dimensions of Wellness"
+              style={{ width: '100%', height: '100%', objectFit: 'contain', filter: 'drop-shadow(0 8px 32px rgba(0,0,0,0.5))' }}
+            />
           </div>
         </div>
+        <p style={{ color: 'rgba(255,255,255,0.5)', fontSize: 13, marginTop: 24, letterSpacing: '0.1em', textTransform: 'uppercase' }}>
+          Maryville University
+        </p>
         <style dangerouslySetInnerHTML={{__html: `
           @keyframes spin-in {
             0% { transform: scale(0.5) rotate(-180deg); opacity: 0; }
