@@ -99,6 +99,8 @@ function Router() {
               <Route path="/environmental" component={DimensionPage} />
               <Route path="/financial" component={DimensionPage} />
               <Route path="/occupational" component={DimensionPage} />
+              <Route path="/belonging" component={DimensionPage} />
+              <Route path="/purpose" component={DimensionPage} />
               <Route component={NotFound} />
             </Switch>
           </AuthGuard>

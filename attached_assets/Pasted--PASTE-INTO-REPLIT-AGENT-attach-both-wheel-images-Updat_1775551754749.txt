@@ -1,0 +1,371 @@
+**PASTE INTO REPLIT AGENT (attach both wheel images):**
+
+---
+
+Update the floating wheel widget in the bottom right corner. The small circular button stays exactly the same as it currently looks — do not change its size, position, border, or icon. Only change what happens when you click it. When clicked the overlay opens and shows the full large interactive wheel that looks exactly like the uploaded 8 Dimensions of Wellness image — the real teardrop petal pinwheel with all 8 dimensions labeled, not a simplified version.
+
+---
+
+## WHAT STAYS THE SAME
+
+- Floating button position: fixed bottom-right, `bottom: 88px`, `right: 20px`
+- Button size: 56px × 56px circle
+- Button style: white background, red border `#c0392b` 2.5px, box shadow
+- Button icon: the existing small colorful pinwheel SVG inside — do not touch it
+- Pulse animation on the button — keep it
+- z-index: 9999 — keep it
+
+---
+
+## WHAT CHANGES — THE OVERLAY WHEEL
+
+When the button is clicked the overlay opens. The wheel inside the overlay must look exactly like the uploaded reference image. Study the image carefully:
+
+**The real shape:** Each of the 8 petals is a large teardrop/droplet shape. Wide and rounded at the base where it meets the center, then curving outward and tapering to a soft rounded point at the tip. The petals overlap each other in a pinwheel layering — each petal slides under the next one clockwise. This creates the flower/pinwheel illusion. This is NOT a pie chart. This is NOT simple arc segments. These are full organic teardrop shapes drawn with bezier curves.
+
+**The layering:** Petals are drawn back to front. Index 7 draws first (bottom layer), index 0 draws last (top layer). This creates the overlapping pinwheel effect where each petal tucks behind the next.
+
+**The colors going clockwise from top:**
+```
+Environmental  #8B0000  (dark red, top)
+Emotional      #C0392B  (bright red, top right)
+Financial      #D4820A  (orange/amber, right)
+Social         #27825A  (dark green, bottom right)
+Belonging      #1A7A6E  (teal, bottom)
+Purpose        #2C3E80  (dark blue, bottom left)
+Physical       #6B3080  (purple, left)
+Academic       #8E1A72  (magenta/purple, top left)
+```
+
+**The center circle:** Large white circle (radius 68px at 460px wheel size), red border 3.5px, text "DIMENSIONS" in bold red centered, M chevron mark below in red.
+
+**The labels:** Each petal has its dimension name in bold white uppercase text, rotated along the petal's radial axis, positioned about 60% of the way from center to tip. Text shadow for legibility.
+
+---
+
+## DRAW THE PETALS EXACTLY LIKE THIS
+
+Use this bezier curve approach for each petal. The key is the base is wide and the tip is a soft point:
+
+```typescript
+function drawPetal(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  direction: number,
+  length: number,
+  halfWidth: number,
+  color: string,
+  isHovered: boolean
+) {
+  const extra = isHovered ? 10 : 0
+  const len = length + extra
+  const hw = halfWidth + (extra * 0.3)
+
+  // Tip of the petal (pointed end, outer)
+  const tipX = cx + (len + 24) * Math.cos(direction)
+  const tipY = cy + (len + 24) * Math.sin(direction)
+
+  // Base corners (wide end, inner circle edge)
+  const perpCW  = direction + Math.PI / 2
+  const perpCCW = direction - Math.PI / 2
+  const base1X = cx + hw * Math.cos(perpCW)
+  const base1Y = cy + hw * Math.sin(perpCW)
+  const base2X = cx + hw * Math.cos(perpCCW)
+  const base2Y = cy + hw * Math.sin(perpCCW)
+
+  // Control points — pulled outward on both sides to create the bulge
+  const bulge = 0.55
+  const cp1X = cx + len * bulge * Math.cos(direction) + hw * 1.2 * Math.cos(perpCW)
+  const cp1Y = cy + len * bulge * Math.sin(direction) + hw * 1.2 * Math.sin(perpCW)
+  const cp2X = cx + len * bulge * Math.cos(direction) + hw * 1.2 * Math.cos(perpCCW)
+  const cp2Y = cy + len * bulge * Math.sin(direction) + hw * 1.2 * Math.sin(perpCCW)
+
+  // Tip control points — pulled toward center for the rounded point
+  const tipCP1X = tipX + Math.cos(perpCW) * 18
+  const tipCP1Y = tipY + Math.sin(perpCW) * 18
+  const tipCP2X = tipX + Math.cos(perpCCW) * 18
+  const tipCP2Y = tipY + Math.sin(perpCCW) * 18
+
+  const innerR = 65 // inner circle radius
+
+  ctx.beginPath()
+  ctx.moveTo(base1X, base1Y)
+  ctx.bezierCurveTo(cp1X, cp1Y, tipCP1X, tipCP1Y, tipX, tipY)
+  ctx.bezierCurveTo(tipCP2X, tipCP2Y, cp2X, cp2Y, base2X, base2Y)
+  ctx.arc(cx, cy, innerR, perpCCW, perpCW)
+  ctx.closePath()
+
+  ctx.fillStyle = color
+  ctx.fill()
+
+  if (isHovered) {
+    ctx.fillStyle = 'rgba(255,255,255,0.18)'
+    ctx.fill()
+  }
+}
+```
+
+Call with these proportions at 460px canvas:
+```typescript
+const CX = 230, CY = 230
+const INNER_R = 65
+const PETAL_LENGTH = 195
+const PETAL_HALF_WIDTH = 80
+```
+
+Draw all 8 petals back to front:
+```typescript
+for (let i = 7; i >= 0; i--) {
+  const direction = currentRotation + (i / 8) * Math.PI * 2
+  drawPetal(ctx, CX, CY, direction, PETAL_LENGTH, PETAL_HALF_WIDTH, DIMENSIONS[i].color, hoveredPetal === i)
+}
+```
+
+---
+
+## PETAL LABELS
+
+After drawing all petals, draw the labels on top:
+
+```typescript
+for (let i = 0; i < 8; i++) {
+  const direction = currentRotation + (i / 8) * Math.PI * 2
+  const labelDist = PETAL_LENGTH * 0.60
+  const lx = CX + labelDist * Math.cos(direction)
+  const ly = CY + labelDist * Math.sin(direction)
+
+  ctx.save()
+  ctx.translate(lx, ly)
+
+  // Flip text if it would be upside down
+  let textAngle = direction
+  if (Math.cos(direction) < -0.05) textAngle += Math.PI
+
+  ctx.rotate(textAngle)
+  ctx.shadowColor = 'rgba(0,0,0,0.5)'
+  ctx.shadowBlur = 5
+  ctx.fillStyle = '#ffffff'
+  ctx.font = '700 11.5px system-ui, sans-serif'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+
+  const words = DIMENSIONS[i].name.toUpperCase().split(' ')
+  if (words.length === 1) {
+    ctx.fillText(words[0], 0, 0)
+  } else {
+    ctx.fillText(words[0], 0, -7)
+    ctx.fillText(words[1], 0, 7)
+  }
+
+  ctx.shadowBlur = 0
+  ctx.restore()
+}
+```
+
+---
+
+## CENTER CIRCLE
+
+```typescript
+function drawCenter(ctx: CanvasRenderingContext2D, cx: number, cy: number, speed: number) {
+  // White filled circle
+  ctx.beginPath()
+  ctx.arc(cx, cy, 66, 0, Math.PI * 2)
+  ctx.fillStyle = '#ffffff'
+  ctx.fill()
+
+  // Red border
+  ctx.strokeStyle = '#c0392b'
+  ctx.lineWidth = 3.5
+  ctx.stroke()
+
+  // Inner subtle ring
+  ctx.beginPath()
+  ctx.arc(cx, cy, 60, 0, Math.PI * 2)
+  ctx.strokeStyle = 'rgba(192,57,43,0.2)'
+  ctx.lineWidth = 1
+  ctx.stroke()
+
+  // "DIMENSIONS" text — fades slightly when spinning fast
+  const mOpacity = Math.max(0.5, 1 - speed * 10)
+  ctx.globalAlpha = mOpacity
+  ctx.fillStyle = '#c0392b'
+  ctx.font = '800 11px system-ui, sans-serif'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.letterSpacing = '0.06em'
+  ctx.fillText('DIMENSIONS', cx, cy - 12)
+
+  // M chevron mark
+  ctx.beginPath()
+  ctx.moveTo(cx - 16, cy + 18)
+  ctx.lineTo(cx - 16, cy + 2)
+  ctx.lineTo(cx, cy + 14)
+  ctx.lineTo(cx + 16, cy + 2)
+  ctx.lineTo(cx + 16, cy + 18)
+  ctx.strokeStyle = '#c0392b'
+  ctx.lineWidth = 3.5
+  ctx.lineJoin = 'round'
+  ctx.lineCap = 'round'
+  ctx.stroke()
+
+  ctx.globalAlpha = 1
+}
+```
+
+---
+
+## HIT TESTING FOR PETAL CLICKS
+
+```typescript
+function hitTestPetal(
+  mx: number,
+  my: number,
+  cx: number,
+  cy: number,
+  rotation: number
+): number {
+  const dx = mx - cx
+  const dy = my - cy
+  const dist = Math.sqrt(dx * dx + dy * dy)
+
+  // Must be outside inner circle and inside outer radius
+  if (dist < 65 || dist > 230) return -1
+
+  const clickAngle = Math.atan2(dy, dx)
+
+  for (let i = 0; i < 8; i++) {
+    const petalCenter = rotation + (i / 8) * Math.PI * 2
+
+    // Normalize angle difference
+    let diff = clickAngle - petalCenter
+    while (diff > Math.PI) diff -= Math.PI * 2
+    while (diff < -Math.PI) diff += Math.PI * 2
+
+    // Each petal spans about 45 degrees but wider at base
+    const angularTolerance = (Math.PI / 8) * 1.2
+    const along = dx * Math.cos(petalCenter) + dy * Math.sin(petalCenter)
+    const perp = Math.abs(-dx * Math.sin(petalCenter) + dy * Math.cos(petalCenter))
+    const widthAtDist = 80 * (1 - (along / 220) * 0.7)
+
+    if (along > 60 && perp < widthAtDist && Math.abs(diff) < angularTolerance) {
+      return i
+    }
+  }
+  return -1
+}
+```
+
+---
+
+## OVERLAY SPECS
+
+The overlay that opens when the button is clicked:
+
+```typescript
+// Backdrop
+position: fixed
+inset: 0
+background: rgba(0, 0, 0, 0.82)
+z-index: 10000
+display: flex
+align-items: center
+justify-content: center
+
+// Click backdrop to close
+onClick backdrop: closeOverlay()
+
+// Canvas
+width: 460px
+height: 460px
+// Scale down on small screens:
+maxWidth: calc(100vw - 32px)
+maxHeight: calc(100vw - 32px)
+
+// Open animation
+scale: 0.3 → 1.0 over 350ms ease-out
+opacity: 0 → 1 over 200ms
+
+// Close button
+position: absolute
+top: 20px
+right: 20px
+color: white
+font-size: 28px
+background: none
+border: none
+cursor: pointer
+```
+
+---
+
+## PHYSICS — KEEP EXACTLY THE SAME
+
+```typescript
+const physics = {
+  rotation: 0,
+  velocity: 0,
+  friction: 0.985,
+  minVelocity: 0.0002,
+  mass: 2.2,
+}
+
+// Intro spin on open: 1.5 rotations easing out over 2 seconds
+// Drag to spin: track angle delta from center
+// Release: carry momentum, decelerate with friction
+// Idle wobble: Math.sin(t * 0.6) * 0.003 when nearly stopped
+// Double-click center: snap back to upright
+// Mobile touch support: passive: false, preventDefault()
+// Haptic on flick: navigator.vibrate(8)
+```
+
+---
+
+## PETAL CLICK NAVIGATION
+
+When petal is clicked (velocity < 0.015, no drag detected):
+
+```typescript
+const PETAL_ROUTES: Record<string, string> = {
+  Environmental: '/wellness/environmental',
+  Emotional:     '/wellness/emotional',
+  Financial:     '/wellness/financial',
+  Social:        '/community',
+  Belonging:     '/wellness/belonging',
+  Purpose:       '/wellness/purpose',
+  Physical:      '/wellness/physical',
+  Academic:      '/academic',
+}
+
+// On click:
+const route = PETAL_ROUTES[DIMENSIONS[petalIndex].name]
+closeOverlay()
+setTimeout(() => navigate(route), 220)
+```
+
+---
+
+## HINT TEXT
+
+Below the wheel canvas inside the overlay:
+- "Drag to spin · Tap a petal to explore" — 13px white opacity 0.55
+- Fades in after the intro spin finishes (2 second delay)
+
+---
+
+## SUMMARY OF EXACTLY WHAT CHANGES
+
+| Element | Before | After |
+|---|---|---|
+| Floating button | same | same — do not touch |
+| Button icon | same | same — do not touch |
+| Overlay wheel shape | simplified | real teardrop pinwheel matching reference image |
+| Overlay wheel center | "8 DIMENSIONS OF WELLNESS" | "DIMENSIONS" + M mark |
+| Overlay petal labels | existing | bold white uppercase, radially rotated |
+| Overlay physics | existing | same physics, no changes |
+| Overlay navigation | console.log | navigate to dimension page |
+
+---
+
+Do NOT change the floating button. Do NOT change the button icon. Do NOT change the login wheel. Do NOT change the feed hero wheel. Do NOT touch any other page, sidebar, nav, events, academic, journal, or theme system. Only the wheel that appears inside the overlay when the floating button is clicked changes to match the reference image exactly.
