@@ -1,0 +1,87 @@
+## ACADEMIC PAGE (/academic) — 3 TABS ONLY: Overview, Classes, Study Tracker
+
+The Academic page has a tab bar at the top with exactly 3 tabs:
+[Overview] [Classes] [Study Tracker]
+Active tab has a red pill background with white text and icon. Inactive tabs are gray text.
+
+---
+
+### TAB 1: OVERVIEW (default tab)
+
+#### Quick Access Cards (2x2 grid of icon cards, light pink/rose background):
+1. Canvas 📖 — "Coursework & assignments" — links to canvas.maryville.edu
+2. Tutor.com 🌐 — "24/7 academic support" — links to tutor.com
+3. Get Involved 👥 — "Clubs & organizations" — links to getinvolvedmu.maryville.edu
+4. Okta Login 🔒 — "Single sign-on portal" — links to maryville.okta.com
+Each card: white rounded rectangle, red icon on light pink square, bold title, gray subtitle. Clicking opens link in new tab.
+
+#### Academic Stress Tracker section (below Quick Access):
+- Section header: "Academic Stress Tracker" with subtitle "Monitor your workload and plan ahead"
+- Red "+ Add Deadline" button top-right
+- Stress level banner: green background card showing "Low Stress 📈" with message "Great! Maintain your current pace and stay proactive." (stress level auto-calculates based on number of upcoming deadlines — Low/Medium/High)
+- Deadline list below: each deadline shows:
+  - Assignment name (bold) + course code (gray, e.g. "PSY 301")
+  - Calendar icon + due date + colored "Due in X days" badge (red if overdue/soon, gray if far away)
+  - X button to dismiss/delete deadline
+- "This Week's Deadlines" subheader below the list
+- Seed with 2 sample deadlines:
+  - Research Paper | PSY 301 | Mar 9 | Due in -28 days
+  - Midterm Exam | BIO 201 | Mar 14 | Due in -23 days
+- Add Deadline modal: fields for Assignment Name, Course Code, Due Date, then Save button
+
+---
+
+### TAB 2: CLASSES
+
+#### Header:
+- Title: "Class Schedule" — subtitle: "Your weekly academic calendar"
+- Red "+ Add Class" button top-right
+- Toggle buttons: "Week View" (red/active) | "List View" (gray/inactive)
+
+#### Week View (default):
+- Full weekly calendar grid: columns = Monday, Tuesday, Wednesday, Thursday, Friday
+- Rows = time slots from 08:00 to 17:00 in 1-hour increments
+- Class blocks are colored rectangles placed in the correct time/day cell:
+  - Each block shows: course code (bold white) + room name (smaller white text)
+  - Different classes get different colors (red, dark gray/charcoal, blue, etc.)
+- Seed with sample classes:
+  - PSY 101 | Walker Hall 205 | Monday & Wednesday | 9:00–10:00 | red block
+  - CS 101 | Tech Center 112 | Tuesday & Thursday | 11:00–12:00 | dark gray block
+- Clicking a class block opens a detail modal with full class info
+
+#### List View (toggle):
+- Simple list of classes with name, days, time, room
+- Edit and delete buttons per row
+
+#### Add Class modal fields:
+- Course Name, Course Code, Room, Days (multi-select checkboxes: M/T/W/Th/F), Start Time, End Time, Color picker
+
+---
+
+### TAB 3: STUDY TRACKER
+
+#### Stats Row (3 cards across top):
+1. "This Week" — 🕐 icon — bold red number "240m" — subtitle "Total study time"
+2. "Sessions" — 📖 icon — bold number "8" — subtitle "Study sessions"
+3. "Focus" — 📈 icon — bold green number "4.2/5" — subtitle "Average focus"
+
+#### Study Timer (large center card):
+- Large red bold timer display: "0:00" centered
+- Subtitle: "Ready to start"
+- Red "▶ Start Session" button below timer
+- When running: timer counts up, button changes to "⏸ Pause" and shows "⏹ End Session"
+- When session ends: prompt user to rate Focus (1–5 stars) and select Subject, then saves to backend
+
+#### Recent Sessions list (below timer):
+- Each session row shows:
+  - Subject name (bold) + session type + date (e.g. "Solo Study • Today")
+  - Right side: duration in red (e.g. "45m") + focus rating (e.g. "Focus: 4/5") + bookmark/medal icon
+- Seed with:
+  - Psychology 101 | Solo Study • Today | 45m | Focus: 4/5 | 🏅
+  - Computer Science | Assignment Work • Yesterday | 90m | Focus: 5/5 | 🏅
+
+#### Backend routes needed for Academic:
+- GET/POST/DELETE /api/academic/deadlines
+- GET/POST/PUT/DELETE /api/academic/classes
+- GET/POST /api/academic/study-sessions
+- GET /api/academic/stats (weekly total, session count, avg focus)

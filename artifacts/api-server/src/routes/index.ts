@@ -9,6 +9,7 @@ import insightsRouter from "./insights";
 import eventsRouter from "./events";
 import rewardsRouter from "./rewards";
 import communityRouter from "./community";
+import academicRouter from "./academic";
 
 const router: IRouter = Router();
 
@@ -22,5 +23,6 @@ router.use(insightsRouter);
 router.use(eventsRouter);
 router.use(rewardsRouter);
 router.use(communityRouter);
+router.use(academicRouter);
 
 export default router;

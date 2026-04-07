@@ -18,6 +18,7 @@ import Events from "@/pages/events";
 import Insights from "@/pages/insights";
 import Profile from "@/pages/profile";
 import NotFound from "@/pages/not-found";
+import DimensionPage from "@/pages/dimension";
 
 const queryClient = new QueryClient();
 
@@ -57,6 +58,13 @@ function Router() {
               <Route path="/events" component={Events} />
               <Route path="/insights" component={Insights} />
               <Route path="/profile" component={Profile} />
+              <Route path="/physical" component={DimensionPage} />
+              <Route path="/emotional" component={DimensionPage} />
+              <Route path="/social" component={DimensionPage} />
+              <Route path="/spiritual" component={DimensionPage} />
+              <Route path="/environmental" component={DimensionPage} />
+              <Route path="/financial" component={DimensionPage} />
+              <Route path="/occupational" component={DimensionPage} />
               <Route component={NotFound} />
             </Switch>
           </AuthGuard>

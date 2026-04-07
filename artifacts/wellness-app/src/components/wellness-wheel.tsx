@@ -30,7 +30,7 @@ const DIMENSION_DESCRIPTIONS: Record<string, string> = {
 
 const getDimensionPath = (dimension: string): string => {
   if (dimension === "intellectual") return "/academic";
-  return "/insights";
+  return `/${dimension}`;
 };
 
 interface ScoreItem {

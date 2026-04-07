@@ -1,6 +1,5 @@
-import { useState } from "react";
 import { format } from "date-fns";
-import { Star, Leaf, Droplet, MessageCircle } from "lucide-react";
+import { MessageCircle } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
@@ -19,6 +18,12 @@ const DIMENSION_COLORS: Record<string, string> = {
   occupational: "bg-indigo-100 text-indigo-800",
 };
 
+const REACTIONS = [
+  { emoji: "🌟", label: "Star" },
+  { emoji: "🌿", label: "Leaf" },
+  { emoji: "💧", label: "Drop" },
+];
+
 export function PostCard({ post }: { post: Post }) {
   const queryClient = useQueryClient();
   const reactToFeed = useReactToFeedPost();
@@ -27,7 +32,6 @@ export function PostCard({ post }: { post: Post }) {
   const handleReact = (emoji: string) => {
     const isFeed = post.source === "feed";
     const mutation = isFeed ? reactToFeed : reactToCommunity;
-    
     mutation.mutate({ id: post.id, data: { emoji } }, {
       onSuccess: () => {
         if (isFeed) {
@@ -41,14 +45,14 @@ export function PostCard({ post }: { post: Post }) {
 
   const getReactionCount = (emoji: string) => {
     const reaction = post.reactions?.find(r => r.emoji === emoji);
-    return reaction ? reaction.count : 0;
+    return reaction?.count ?? 0;
   };
 
   return (
     <Card className="mb-4">
       <CardHeader className="flex flex-row items-center gap-4 pb-2">
         <Avatar>
-          <AvatarImage src={post.userAvatarUrl || ""} />
+          <AvatarImage src={post.userAvatarUrl ?? ""} />
           <AvatarFallback>{post.userName.charAt(0)}</AvatarFallback>
         </Avatar>
         <div className="flex-1">
@@ -59,7 +63,7 @@ export function PostCard({ post }: { post: Post }) {
           <div className="flex items-center gap-2">
             <span className="text-xs text-muted-foreground">{post.userSchool}</span>
             {post.dimension && (
-              <Badge variant="outline" className={`text-[10px] ${DIMENSION_COLORS[post.dimension.toLowerCase()] || ""}`}>
+              <Badge variant="outline" className={`text-[10px] ${DIMENSION_COLORS[post.dimension.toLowerCase()] ?? ""}`}>
                 {post.dimension}
               </Badge>
             )}
@@ -75,18 +79,23 @@ export function PostCard({ post }: { post: Post }) {
         <p className="text-sm">{post.content}</p>
       </CardContent>
       <CardFooter className="pt-0 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Button variant="ghost" size="sm" className="h-8 px-2" onClick={() => handleReact("star")}>
-            <Star className="w-4 h-4 mr-1 text-yellow-500" />
-            <span className="text-xs">{getReactionCount("star")}</span>
-          </Button>
-          <Button variant="ghost" size="sm" className="h-8 px-2" onClick={() => handleReact("leaf")}>
-            <Leaf className="w-4 h-4 mr-1 text-green-500" />
-            <span className="text-xs">{getReactionCount("leaf")}</span>
-          </Button>
-          <Button variant="ghost" size="sm" className="h-8 px-2" onClick={() => handleReact("droplet")}>
-            <Droplet className="w-4 h-4 mr-1 text-blue-500" />
-            <span className="text-xs">{getReactionCount("droplet")}</span>
+        <div className="flex items-center gap-1">
+          {REACTIONS.map(({ emoji, label }) => (
+            <Button
+              key={emoji}
+              variant="ghost"
+              size="sm"
+              className="h-8 px-2 gap-1"
+              onClick={() => handleReact(emoji)}
+              title={label}
+            >
+              <span className="text-base leading-none">{emoji}</span>
+              <span className="text-xs">{getReactionCount(emoji)}</span>
+            </Button>
+          ))}
+          <Button variant="ghost" size="sm" className="h-8 px-2">
+            <MessageCircle className="w-4 h-4 mr-1 text-muted-foreground" />
+            <span className="text-xs text-muted-foreground">{post.totalVibes}</span>
           </Button>
         </div>
         <div className="text-xs font-medium text-primary">
