@@ -184,12 +184,51 @@
   --chart-5: 291 64% 42%;
 }
 
+/* ── App theme CSS variable defaults (Classic) ──────────────────────── */
+:root {
+  --app-bg: #ffffff;
+  --app-surface: #f9f9f9;
+  --app-card: #ffffff;
+  --app-accent: #c0392b;
+  --app-accent-hover: #a93226;
+  --app-text: #1a1a1a;
+  --app-text2: #555555;
+  --app-text3: #888888;
+  --app-border: #f0f0f0;
+  --app-border-strong: #dddddd;
+  --app-tag-bg: #fff0f0;
+  --app-tag-text: #c0392b;
+  --app-sidebar: #ffffff;
+  --app-sidebar-text: #1a1a1a;
+  --app-sidebar-active: #fff0f0;
+  --app-nav: #ffffff;
+  --app-input: #f5f5f5;
+  --app-btn: #c0392b;
+  --app-btn-text: #ffffff;
+}
+
+/* Smooth theme transitions */
+*, *::before, *::after {
+  transition-property: background-color, color, border-color, fill, stroke;
+  transition-duration: 0.28s;
+  transition-timing-function: ease;
+}
+
+/* Exclude transitions from elements where they look wrong */
+canvas, img, svg, video,
+[style*="animation"],
+[data-no-transition] {
+  transition: none !important;
+}
+
 @layer base {
   * {
     @apply border-border;
   }
   body {
     @apply font-sans antialiased bg-background text-foreground;
+    background: var(--app-bg);
+    color: var(--app-text);
   }
 }
 

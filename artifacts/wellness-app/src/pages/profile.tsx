@@ -12,7 +12,9 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import { removeToken, removeUser } from "@/lib/auth";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useAppTheme } from "@/context/AppThemeContext";
+import ThemePickerDrawer from "@/components/ThemePickerDrawer";
 
 const profileSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
@@ -23,6 +25,8 @@ export default function Profile() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const { theme: activeTheme } = useAppTheme();
+  const [themeDrawerOpen, setThemeDrawerOpen] = useState(false);
 
   const { data: profile, isLoading } = useGetProfile();
   const { data: rewards, isLoading: rewardsLoading } = useGetRewards();
@@ -136,6 +140,91 @@ export default function Profile() {
           </CardContent>
         </Card>
       </div>
+
+      {/* ── App Theme section ────────────────────────────────────────── */}
+      <Card className="mb-8">
+        <CardContent className="pt-6">
+          {/* Section header */}
+          <div className="flex items-center gap-2 mb-1">
+            <span style={{ fontSize: 18 }}>🎨</span>
+            <p style={{ fontSize: 15, fontWeight: 600, color: "var(--app-text)", margin: 0 }}>App Theme</p>
+            <span style={{
+              marginLeft: "auto",
+              background: activeTheme.accent,
+              color: "#fff",
+              fontSize: 11,
+              fontWeight: 600,
+              padding: "2px 10px",
+              borderRadius: 999,
+            }}>
+              {activeTheme.name}
+            </span>
+          </div>
+          <p style={{ fontSize: 12, color: "var(--app-text3)", marginBottom: 16 }}>
+            Customize your entire experience
+          </p>
+
+          {/* Current theme preview card */}
+          <div style={{
+            width: "100%",
+            height: 90,
+            borderRadius: 14,
+            background: activeTheme.background,
+            border: `1px solid ${activeTheme.borderStrong}`,
+            display: "flex",
+            alignItems: "center",
+            overflow: "hidden",
+            marginBottom: 16,
+          }}>
+            {/* Accent strip */}
+            <div style={{ width: 6, height: "100%", background: activeTheme.accent, borderRadius: "14px 0 0 14px", flexShrink: 0 }} />
+            {/* Content */}
+            <div style={{ flex: 1, padding: "0 16px", display: "flex", alignItems: "center", gap: 12 }}>
+              <span style={{ fontSize: 24 }}>{activeTheme.icon}</span>
+              <span style={{ fontSize: 14, fontWeight: 700, color: activeTheme.textPrimary }}>{activeTheme.name}</span>
+              <span style={{
+                marginLeft: "auto",
+                background: activeTheme.accent,
+                color: "#fff",
+                fontSize: 11,
+                fontWeight: 600,
+                padding: "3px 10px",
+                borderRadius: 999,
+              }}>
+                ✓ Active
+              </span>
+            </div>
+          </div>
+
+          {/* Change Theme button */}
+          <button
+            onClick={() => setThemeDrawerOpen(true)}
+            style={{
+              width: "100%",
+              background: "transparent",
+              border: `1.5px solid var(--app-accent)`,
+              borderRadius: 10,
+              padding: "12px 16px",
+              fontSize: 14,
+              fontWeight: 500,
+              color: "var(--app-accent)",
+              cursor: "pointer",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              transition: "background 0.15s",
+            }}
+            onMouseEnter={e => (e.currentTarget.style.background = "var(--app-tag-bg)")}
+            onMouseLeave={e => (e.currentTarget.style.background = "transparent")}
+          >
+            <span>Change Theme</span>
+            <span>→</span>
+          </button>
+        </CardContent>
+      </Card>
+
+      {/* Theme picker drawer */}
+      <ThemePickerDrawer isOpen={themeDrawerOpen} onClose={() => setThemeDrawerOpen(false)} />
 
       <Card>
         <CardHeader>

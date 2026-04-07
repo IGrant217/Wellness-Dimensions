@@ -1,0 +1,552 @@
+PASTE INTO REPLIT AGENT:
+
+Add a full app-wide theme customization system. The theme applies to the entire website — every page, every component. Users can only change the theme from the Profile page. The theme saves to localStorage and persists across sessions. All original app colors remain unchanged as the default Classic theme.
+
+CRITICAL RULE — ORIGINAL COLORS UNCHANGED
+The app must look exactly the same as it does right now on first load. Classic theme IS the current design. Nothing changes visually unless the user deliberately picks a different theme on the Profile page.
+
+THEME DEFINITIONS
+Create artifacts/wellness-app/src/lib/themes.ts:
+typescriptexport interface AppTheme {
+  id: string
+  name: string
+  icon: string
+  background: string
+  surface: string
+  card: string
+  accent: string
+  accentHover: string
+  textPrimary: string
+  textSecondary: string
+  textMuted: string
+  border: string
+  borderStrong: string
+  tagBg: string
+  tagText: string
+  sidebar: string
+  sidebarText: string
+  sidebarActive: string
+  navBg: string
+  inputBg: string
+  buttonBg: string
+  buttonText: string
+}
+
+export const THEMES: AppTheme[] = [
+  {
+    id: 'classic',
+    name: 'Classic',
+    icon: '☀️',
+    background: '#ffffff',
+    surface: '#f9f9f9',
+    card: '#ffffff',
+    accent: '#c0392b',
+    accentHover: '#a93226',
+    textPrimary: '#1a1a1a',
+    textSecondary: '#555555',
+    textMuted: '#888888',
+    border: '#f0f0f0',
+    borderStrong: '#dddddd',
+    tagBg: '#fff0f0',
+    tagText: '#c0392b',
+    sidebar: '#ffffff',
+    sidebarText: '#1a1a1a',
+    sidebarActive: '#fff0f0',
+    navBg: '#ffffff',
+    inputBg: '#f5f5f5',
+    buttonBg: '#c0392b',
+    buttonText: '#ffffff',
+  },
+  {
+    id: 'midnight',
+    name: 'Midnight',
+    icon: '🌙',
+    background: '#0f0f0f',
+    surface: '#161616',
+    card: '#1a1a1a',
+    accent: '#c0392b',
+    accentHover: '#e04030',
+    textPrimary: '#ffffff',
+    textSecondary: '#cccccc',
+    textMuted: '#aaaaaa',
+    border: '#2a2a2a',
+    borderStrong: '#3a3a3a',
+    tagBg: '#2a1a1a',
+    tagText: '#ff6b6b',
+    sidebar: '#111111',
+    sidebarText: '#ffffff',
+    sidebarActive: '#2a1a1a',
+    navBg: '#111111',
+    inputBg: '#222222',
+    buttonBg: '#c0392b',
+    buttonText: '#ffffff',
+  },
+  {
+    id: 'maryville',
+    name: 'Maryville',
+    icon: '🔴',
+    background: '#1a0000',
+    surface: '#220000',
+    card: '#2d0000',
+    accent: '#ff4444',
+    accentHover: '#ff6666',
+    textPrimary: '#ffffff',
+    textSecondary: '#ffcccc',
+    textMuted: '#ffaaaa',
+    border: '#440000',
+    borderStrong: '#660000',
+    tagBg: '#3d0000',
+    tagText: '#ff8888',
+    sidebar: '#150000',
+    sidebarText: '#ffffff',
+    sidebarActive: '#3d0000',
+    navBg: '#150000',
+    inputBg: '#330000',
+    buttonBg: '#ff4444',
+    buttonText: '#ffffff',
+  },
+  {
+    id: 'forest',
+    name: 'Forest',
+    icon: '🌿',
+    background: '#0a1a0f',
+    surface: '#0f2015',
+    card: '#122018',
+    accent: '#27825A',
+    accentHover: '#2fa068',
+    textPrimary: '#e8f5ee',
+    textSecondary: '#b8ddc8',
+    textMuted: '#8bc4a8',
+    border: '#1e3628',
+    borderStrong: '#2a4a38',
+    tagBg: '#1a3022',
+    tagText: '#5dba8a',
+    sidebar: '#081510',
+    sidebarText: '#e8f5ee',
+    sidebarActive: '#1a3022',
+    navBg: '#081510',
+    inputBg: '#152515',
+    buttonBg: '#27825A',
+    buttonText: '#ffffff',
+  },
+  {
+    id: 'ocean',
+    name: 'Ocean',
+    icon: '🌊',
+    background: '#071a1a',
+    surface: '#0a2020',
+    card: '#0d2828',
+    accent: '#1A7A6E',
+    accentHover: '#20957f',
+    textPrimary: '#e0f5f3',
+    textSecondary: '#aaddda',
+    textMuted: '#7abfb8',
+    border: '#153535',
+    borderStrong: '#1e4545',
+    tagBg: '#0f3030',
+    tagText: '#4db8ae',
+    sidebar: '#051515',
+    sidebarText: '#e0f5f3',
+    sidebarActive: '#0f3030',
+    navBg: '#051515',
+    inputBg: '#102525',
+    buttonBg: '#1A7A6E',
+    buttonText: '#ffffff',
+  },
+  {
+    id: 'royal',
+    name: 'Royal',
+    icon: '👑',
+    background: '#08091a',
+    surface: '#0d0f25',
+    card: '#10132d',
+    accent: '#2C3E80',
+    accentHover: '#3a4ea0',
+    textPrimary: '#e8eaf8',
+    textSecondary: '#b0b8e8',
+    textMuted: '#8890cc',
+    border: '#1a2045',
+    borderStrong: '#252d5a',
+    tagBg: '#141830',
+    tagText: '#6677cc',
+    sidebar: '#060818',
+    sidebarText: '#e8eaf8',
+    sidebarActive: '#141830',
+    navBg: '#060818',
+    inputBg: '#12153a',
+    buttonBg: '#2C3E80',
+    buttonText: '#ffffff',
+  },
+  {
+    id: 'amethyst',
+    name: 'Amethyst',
+    icon: '💜',
+    background: '#120a1a',
+    surface: '#180d22',
+    card: '#1e1028',
+    accent: '#6B3080',
+    accentHover: '#833898',
+    textPrimary: '#f0e8f8',
+    textSecondary: '#ccaaee',
+    textMuted: '#b088cc',
+    border: '#2a1540',
+    borderStrong: '#3a2055',
+    tagBg: '#221030',
+    tagText: '#a066cc',
+    sidebar: '#0e0815',
+    sidebarText: '#f0e8f8',
+    sidebarActive: '#221030',
+    navBg: '#0e0815',
+    inputBg: '#1a1028',
+    buttonBg: '#6B3080',
+    buttonText: '#ffffff',
+  },
+  {
+    id: 'ember',
+    name: 'Ember',
+    icon: '🔥',
+    background: '#1a0800',
+    surface: '#221000',
+    card: '#2d1000',
+    accent: '#C0392B',
+    accentHover: '#e04535',
+    textPrimary: '#fff0e8',
+    textSecondary: '#ddbb99',
+    textMuted: '#cc9977',
+    border: '#3d1800',
+    borderStrong: '#552200',
+    tagBg: '#331200',
+    tagText: '#ff8855',
+    sidebar: '#150800',
+    sidebarText: '#fff0e8',
+    sidebarActive: '#331200',
+    navBg: '#150800',
+    inputBg: '#281000',
+    buttonBg: '#C0392B',
+    buttonText: '#ffffff',
+  },
+  {
+    id: 'sunrise',
+    name: 'Sunrise',
+    icon: '🌅',
+    background: '#1a1000',
+    surface: '#221800',
+    card: '#2d1f00',
+    accent: '#D4820A',
+    accentHover: '#e8940c',
+    textPrimary: '#fff8e8',
+    textSecondary: '#ddcc88',
+    textMuted: '#ccaa66',
+    border: '#3d2d00',
+    borderStrong: '#554000',
+    tagBg: '#332200',
+    tagText: '#ffaa33',
+    sidebar: '#151000',
+    sidebarText: '#fff8e8',
+    sidebarActive: '#332200',
+    navBg: '#151000',
+    inputBg: '#281a00',
+    buttonBg: '#D4820A',
+    buttonText: '#ffffff',
+  },
+  {
+    id: 'sakura',
+    name: 'Sakura',
+    icon: '🌸',
+    background: '#fff5f8',
+    surface: '#fff0f5',
+    card: '#ffffff',
+    accent: '#d4537e',
+    accentHover: '#e0607a',
+    textPrimary: '#2a1a22',
+    textSecondary: '#775566',
+    textMuted: '#aa7788',
+    border: '#f5dde8',
+    borderStrong: '#eeccdd',
+    tagBg: '#ffeef4',
+    tagText: '#d4537e',
+    sidebar: '#fff0f5',
+    sidebarText: '#2a1a22',
+    sidebarActive: '#ffdded',
+    navBg: '#fff0f5',
+    inputBg: '#fff5f8',
+    buttonBg: '#d4537e',
+    buttonText: '#ffffff',
+  },
+]
+
+GLOBAL THEME CONTEXT
+Create artifacts/wellness-app/src/context/AppThemeContext.tsx:
+typescriptimport { createContext, useContext, useState, useEffect, ReactNode } from 'react'
+import { THEMES, AppTheme } from '../lib/themes'
+
+const THEME_KEY = 'app_theme'
+
+interface AppThemeContextValue {
+  theme: AppTheme
+  setTheme: (theme: AppTheme) => void
+  themes: AppTheme[]
+}
+
+const AppThemeContext = createContext<AppThemeContextValue | null>(null)
+
+export function AppThemeProvider({ children }: { children: ReactNode }) {
+  const [theme, setThemeState] = useState<AppTheme>(() => {
+    const saved = localStorage.getItem(THEME_KEY)
+    if (saved) {
+      try { return JSON.parse(saved) } catch {}
+    }
+    return THEMES[0]
+  })
+
+  const setTheme = (newTheme: AppTheme) => {
+    setThemeState(newTheme)
+    localStorage.setItem(THEME_KEY, JSON.stringify(newTheme))
+    applyThemeToDOM(newTheme)
+  }
+
+  useEffect(() => {
+    applyThemeToDOM(theme)
+  }, [])
+
+  return (
+    <AppThemeContext.Provider value={{ theme, setTheme, themes: THEMES }}>
+      {children}
+    </AppThemeContext.Provider>
+  )
+}
+
+export function useAppTheme() {
+  const ctx = useContext(AppThemeContext)
+  if (!ctx) throw new Error('useAppTheme must be inside AppThemeProvider')
+  return ctx
+}
+
+function applyThemeToDOM(theme: AppTheme) {
+  const root = document.documentElement
+  root.style.setProperty('--app-bg', theme.background)
+  root.style.setProperty('--app-surface', theme.surface)
+  root.style.setProperty('--app-card', theme.card)
+  root.style.setProperty('--app-accent', theme.accent)
+  root.style.setProperty('--app-accent-hover', theme.accentHover)
+  root.style.setProperty('--app-text', theme.textPrimary)
+  root.style.setProperty('--app-text2', theme.textSecondary)
+  root.style.setProperty('--app-text3', theme.textMuted)
+  root.style.setProperty('--app-border', theme.border)
+  root.style.setProperty('--app-border-strong', theme.borderStrong)
+  root.style.setProperty('--app-tag-bg', theme.tagBg)
+  root.style.setProperty('--app-tag-text', theme.tagText)
+  root.style.setProperty('--app-sidebar', theme.sidebar)
+  root.style.setProperty('--app-sidebar-text', theme.sidebarText)
+  root.style.setProperty('--app-sidebar-active', theme.sidebarActive)
+  root.style.setProperty('--app-nav', theme.navBg)
+  root.style.setProperty('--app-input', theme.inputBg)
+  root.style.setProperty('--app-btn', theme.buttonBg)
+  root.style.setProperty('--app-btn-text', theme.buttonText)
+}
+
+WRAP APP ROOT
+In artifacts/wellness-app/src/App.tsx wrap everything:
+typescriptimport { AppThemeProvider } from './context/AppThemeContext'
+
+root.render(
+  <AppThemeProvider>
+    <App />
+  </AppThemeProvider>
+)
+
+APPLY CSS VARIABLES GLOBALLY
+In the global CSS file (index.css or App.css) add:
+css:root {
+  --app-bg: #ffffff;
+  --app-surface: #f9f9f9;
+  --app-card: #ffffff;
+  --app-accent: #c0392b;
+  --app-accent-hover: #a93226;
+  --app-text: #1a1a1a;
+  --app-text2: #555555;
+  --app-text3: #888888;
+  --app-border: #f0f0f0;
+  --app-border-strong: #dddddd;
+  --app-tag-bg: #fff0f0;
+  --app-tag-text: #c0392b;
+  --app-sidebar: #ffffff;
+  --app-sidebar-text: #1a1a1a;
+  --app-sidebar-active: #fff0f0;
+  --app-nav: #ffffff;
+  --app-input: #f5f5f5;
+  --app-btn: #c0392b;
+  --app-btn-text: #ffffff;
+}
+
+* {
+  transition: background-color 0.3s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+body {
+  background: var(--app-bg);
+  color: var(--app-text);
+}
+
+APPLY VARIABLES ACROSS ALL PAGES
+Replace hardcoded colors across these components with CSS variables:
+Sidebar
+cssbackground: var(--app-sidebar);
+color: var(--app-sidebar-text);
+/* active item */
+background: var(--app-sidebar-active);
+color: var(--app-accent);
+Bottom Navigation
+cssbackground: var(--app-nav);
+border-top: 1px solid var(--app-border);
+/* active tab */
+color: var(--app-accent);
+/* inactive tab */
+color: var(--app-text3);
+All Page Backgrounds
+cssbackground: var(--app-bg);
+All Cards
+cssbackground: var(--app-card);
+border: 1px solid var(--app-border);
+All Inputs and Search Bars
+cssbackground: var(--app-input);
+color: var(--app-text);
+border: 1px solid var(--app-border);
+All Primary Buttons
+cssbackground: var(--app-btn);
+color: var(--app-btn-text);
+css/* hover */
+background: var(--app-accent-hover);
+All Tags and Badges
+cssbackground: var(--app-tag-bg);
+color: var(--app-tag-text);
+All Headings and Body Text
+csscolor: var(--app-text);        /* primary */
+color: var(--app-text2);       /* secondary */
+color: var(--app-text3);       /* muted/hint */
+All Accent Elements (links, active states, icons)
+csscolor: var(--app-accent);
+Dividers and Borders
+cssborder-color: var(--app-border);
+
+PROFILE PAGE — THEME SECTION
+Add a "App Theme" section to the Profile page. Place it between the wellness scores section and the streak section. Do NOT change anything else on Profile.
+Section layout:
+┌─────────────────────────────────────────┐
+│  🎨  App Theme                          │
+│      Customize your entire experience   │
+├─────────────────────────────────────────┤
+│                                         │
+│  [Current theme preview card]           │
+│  [icon] Theme Name    ✓ Active          │
+│  ████████████████  accent color strip   │
+│                                         │
+│  [Change Theme →] button                │
+└─────────────────────────────────────────┘
+Section header:
+
+Icon 🎨 + "App Theme" — 15px font-weight 600, var(--app-text)
+Subtitle: "Customize your entire experience" — 12px var(--app-text3)
+Current theme name shown in small badge: accent background, white text, 11px
+
+Current theme preview:
+
+Full width card, 90px tall, border-radius 14px
+Background: current theme's background color
+Left strip (6px wide, full height): current theme's accent color, left border-radius 14px
+Inside: theme icon (20px) + theme name (14px bold, theme's textPrimary) + "Active" badge
+
+Change Theme button:
+
+Full width, outlined style: border: 1.5px solid var(--app-accent), transparent background
+Text: "Change Theme" in var(--app-accent), 14px font-weight 500
+Arrow → on right
+Tapping opens the theme picker drawer
+
+
+THEME PICKER DRAWER (Profile only)
+Slides up from bottom, 60vh height:
+
+White top (uses var(--app-card)) rounded top corners 20px
+Handle bar at top center
+Title: "Choose App Theme" — 16px font-weight 700
+Subtitle: "Changes apply to the entire app" — 12px var(--app-text3)
+
+Theme grid:
+
+2-column grid, gap 12px, scrollable
+Each card 140px × 88px, border-radius 14px
+
+┌──────────────────────┐
+│                      │  ← theme.background
+│  [icon] [name]       │  ← theme.textPrimary, 12px bold
+│                      │
+│──────────────────────│  ← theme.accent color strip 8px
+└──────────────────────┘
+
+Inactive border: 2px solid transparent
+Active border: 2px solid [theme.accent]
+Active: checkmark ✓ badge top-right corner (22px circle, accent bg, white text)
+Hover: slight scale(1.02) transform
+
+Apply button:
+
+Full width, background: var(--app-btn), color: var(--app-btn-text)
+"Apply Theme" — 14px font-weight 600, border-radius 12px, padding 14px
+On apply:
+
+Call setTheme(selectedTheme)
+Close drawer
+Show toast: "✓ [Theme Name] theme applied" — appears bottom center, 2.5s, then fades
+
+
+
+
+TOAST NOTIFICATION
+typescriptfunction showToast(message: string) {
+  const toast = document.createElement('div')
+  toast.textContent = message
+  toast.style.cssText = `
+    position: fixed;
+    bottom: 100px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--app-text);
+    color: var(--app-bg);
+    padding: 10px 22px;
+    border-radius: 24px;
+    font-size: 13px;
+    font-weight: 500;
+    z-index: 99999;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  `
+  document.body.appendChild(toast)
+  requestAnimationFrame(() => { toast.style.opacity = '1' })
+  setTimeout(() => {
+    toast.style.opacity = '0'
+    setTimeout(() => document.body.removeChild(toast), 300)
+  }, 2500)
+}
+
+REUSABLE COMPONENT
+Create artifacts/wellness-app/src/components/ThemePickerDrawer.tsx:
+typescriptinterface ThemePickerDrawerProps {
+  isOpen: boolean
+  onClose: () => void
+  onApply?: (theme: AppTheme) => void
+}
+
+FILES TO CREATE OR MODIFY
+FileActionsrc/lib/themes.tsCREATE — all theme definitionssrc/context/AppThemeContext.tsxCREATE — global context + DOM applysrc/components/ThemePickerDrawer.tsxCREATE — reusable drawersrc/index.cssMODIFY — add CSS variable defaults + transitionssrc/App.tsxMODIFY — wrap with AppThemeProvidersrc/pages/Profile.tsxMODIFY — add theme section onlysrc/components/Sidebar.tsxMODIFY — use CSS variablessrc/components/BottomNav.tsxMODIFY — use CSS variablesALL page filesMODIFY — replace hardcoded colors with CSS vars
+
+WHAT NOT TO CHANGE
+
+Do NOT change any existing layout or spacing
+Do NOT change any existing functionality
+Do NOT modify routing or auth logic
+Do NOT change the physics wheel components
+Do NOT change any font sizes or weights
+Classic theme must be pixel-perfect identical to the current app appearance
+Theme picker is ONLY accessible from the Profile page — no theme button anywhere else
+
