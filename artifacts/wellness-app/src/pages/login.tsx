@@ -1,5 +1,4 @@
 import { useState } from "react";
-import wheelImg from "@assets/8-Dimensions-of-Wellness-01-scaled_1775547165776.png";
 import { useLocation } from "wouter";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -13,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Loader2 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import LoginWheel from "@/components/LoginWheel";
 
 const loginSchema = z.object({
   email: z.string().email("Invalid email address"),
@@ -84,41 +84,20 @@ export default function Login() {
 
   return (
     <div className="min-h-screen flex flex-col md:flex-row bg-background">
-      {/* Animated Wheel Section */}
-      <div className="w-full md:w-1/2 flex flex-col items-center justify-center bg-gradient-to-br from-slate-900 to-slate-800 p-8 md:p-12 min-h-[320px]">
-        <div className="animate-spin-in" style={{ width: 'min(460px, 82vw)', height: 'min(460px, 82vw)' }}>
-          <div style={{ animation: 'slowSpin 20s linear infinite', transformOrigin: 'center center', width: '100%', height: '100%' }}>
-            <img
-              src={wheelImg}
-              alt="8 Dimensions of Wellness"
-              style={{ width: '100%', height: '100%', objectFit: 'contain', filter: 'drop-shadow(0 8px 32px rgba(0,0,0,0.5))' }}
-            />
-          </div>
-        </div>
-        <p style={{ color: 'rgba(255,255,255,0.5)', fontSize: 13, marginTop: 24, letterSpacing: '0.1em', textTransform: 'uppercase' }}>
+      {/* Wheel Section */}
+      <div className="w-full md:w-1/2 flex flex-col items-center justify-center bg-gradient-to-br from-slate-900 to-slate-800 p-8 md:p-12 min-h-[360px]">
+        <LoginWheel />
+        <p style={{ color: "rgba(255,255,255,0.45)", fontSize: 12, marginTop: 20, letterSpacing: "0.12em", textTransform: "uppercase" }}>
+          Drag to spin · Double-tap center to reset
+        </p>
+        <p style={{ color: "rgba(255,255,255,0.25)", fontSize: 11, marginTop: 6, letterSpacing: "0.1em", textTransform: "uppercase" }}>
           Maryville University
         </p>
-        <style dangerouslySetInnerHTML={{__html: `
-          @keyframes spin-in {
-            0% { transform: scale(0.5) rotate(-180deg); opacity: 0; }
-            100% { transform: scale(1) rotate(0deg); opacity: 1; }
-          }
-          .animate-spin-in { animation: spin-in 1.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
-          @keyframes fade-in-up {
-            0% { transform: translateY(20px); opacity: 0; }
-            100% { transform: translateY(0); opacity: 1; }
-          }
-          .animate-fade-in-up { animation: fade-in-up 0.8s ease-out 0.5s both; opacity: 0; }
-          @keyframes slowSpin {
-            from { transform: rotate(0deg); }
-            to   { transform: rotate(360deg); }
-          }
-        `}} />
       </div>
 
       {/* Form Section */}
       <div className="w-full md:w-1/2 flex items-center justify-center p-4">
-        <Card className="w-full max-w-md animate-fade-in-up border-none shadow-xl">
+        <Card className="w-full max-w-md border-none shadow-xl">
           <CardHeader className="text-center">
             <CardTitle className="text-3xl font-bold tracking-tight text-primary">8 Dimensions</CardTitle>
             <CardDescription className="text-sm font-semibold tracking-widest mt-1">OF WELLNESS</CardDescription>

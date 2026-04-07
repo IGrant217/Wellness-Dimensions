@@ -1,0 +1,230 @@
+Make the wellness wheel on the login page fully physics-based and interactive. The wheel sits still by default but responds to touch, drag, and momentum exactly like a real spinning object with weight and friction.
+
+PHYSICS ENGINE
+Implement a custom physics loop using requestAnimationFrame with these properties:
+typescriptconst physics = {
+  rotation: 0,           // current angle in radians
+  velocity: 0,           // angular velocity radians/frame
+  friction: 0.98,        // velocity multiplier per frame (feels heavy)
+  minVelocity: 0.0001,   // stop threshold
+  mass: 2.2,             // affects how hard it is to spin
+  bounceDamping: 0.35,   // energy lost on boundary hit
+  restoring: 0.0008,     // gentle pull back to upright when nearly stopped
+}
+
+IDLE STATE — ALIVE BUT STILL
+When no one is touching it the wheel is NOT completely frozen. It has a subtle living idle animation:
+typescript// Gentle breathing wobble when velocity is near zero
+if (Math.abs(physics.velocity) < 0.002) {
+  const t = Date.now() / 1000
+  const wobble = Math.sin(t * 0.6) * 0.003  // very subtle sway
+  physics.rotation += wobble
+}
+This makes the wheel feel alive — like it's breathing and waiting to be touched.
+
+DRAG INTERACTION
+Mouse drag:
+typescriptcanvas.addEventListener('mousedown', (e) => {
+  isDragging = true
+  physics.velocity = 0
+  lastAngle = getAngle(e)
+  lastTime = performance.now()
+  dragHistory = []  // reset history for velocity calc
+})
+
+canvas.addEventListener('mousemove', (e) => {
+  if (!isDragging) return
+  const angle = getAngle(e)
+  const delta = angleDiff(angle, lastAngle)  // handle wraparound
+  const now = performance.now()
+  const dt = now - lastTime
+
+  // Store last 5 frames for smooth velocity
+  dragHistory.push({ delta, dt, time: now })
+  if (dragHistory.length > 5) dragHistory.shift()
+
+  physics.rotation += delta / physics.mass
+  lastAngle = angle
+  lastTime = now
+})
+
+canvas.addEventListener('mouseup', () => {
+  isDragging = false
+  // Calculate release velocity from recent drag history
+  const recent = dragHistory.filter(h => performance.now() - h.time < 80)
+  if (recent.length > 0) {
+    const totalDelta = recent.reduce((s, h) => s + h.delta, 0)
+    const totalTime = recent.reduce((s, h) => s + h.dt, 0)
+    physics.velocity = (totalDelta / totalTime) * 16 / physics.mass
+    // Clamp max spin speed
+    physics.velocity = Math.max(-0.25, Math.min(0.25, physics.velocity))
+  }
+})
+Touch drag (mobile):
+Same logic using touchstart, touchmove, touchend with e.preventDefault() and passive: false.
+Helper — angle from center:
+typescriptfunction getAngle(e: MouseEvent | Touch): number {
+  const rect = canvas.getBoundingClientRect()
+  const x = (e.clientX - rect.left) * (canvas.width / rect.width) - CX
+  const y = (e.clientY - rect.top) * (canvas.height / rect.height) - CY
+  return Math.atan2(y, x)
+}
+
+function angleDiff(a: number, b: number): number {
+  let diff = a - b
+  while (diff > Math.PI) diff -= Math.PI * 2
+  while (diff < -Math.PI) diff += Math.PI * 2
+  return diff
+}
+
+MOMENTUM & DECELERATION
+After release the wheel keeps spinning and naturally decelerates:
+typescriptfunction physicsStep() {
+  if (!isDragging) {
+    // Apply friction
+    physics.velocity *= physics.friction
+
+    // Stop below threshold
+    if (Math.abs(physics.velocity) < physics.minVelocity) {
+      physics.velocity = 0
+    }
+
+    // Apply velocity to rotation
+    physics.rotation += physics.velocity
+
+    // Breathing wobble when nearly stopped
+    if (Math.abs(physics.velocity) < 0.002) {
+      const t = Date.now() / 1000
+      physics.rotation += Math.sin(t * 0.6) * 0.003
+    }
+  }
+
+  drawWheel(physics.rotation)
+  requestAnimationFrame(physicsStep)
+}
+
+FLICK GESTURE — FEELS SATISFYING
+Fast short flick = fast spin. Slow drag = slow release. The mapping feels 1:1 and natural:
+typescript// Fast flick detection
+const flickThreshold = 0.08  // radians/ms
+if (Math.abs(releaseVelocity) > flickThreshold) {
+  // Boost flick slightly for satisfying feel
+  physics.velocity = releaseVelocity * 1.3
+} else {
+  physics.velocity = releaseVelocity
+}
+
+CURSOR FEEDBACK
+typescriptcanvas.addEventListener('mousemove', (e) => {
+  if (isDragging) {
+    canvas.style.cursor = 'grabbing'
+    return
+  }
+  const dist = getDistFromCenter(e)
+  if (dist > innerRadius && dist < outerRadius + 20) {
+    canvas.style.cursor = 'grab'
+  } else {
+    canvas.style.cursor = 'default'
+  }
+})
+
+SPIN SPEED INDICATOR
+While spinning fast show a subtle visual:
+
+The center M mark fades to 60% opacity when spinning fast
+Fades back to 100% when slowing down
+The outer red border ring gets a slight opacity pulse when at high velocity
+
+typescriptconst speed = Math.abs(physics.velocity)
+const centerOpacity = speed > 0.05 ? 0.6 : 1.0
+const ringOpacity = 0.3 + Math.min(speed * 4, 0.7)
+// Apply when drawing center circle and border ring
+
+DOUBLE TAP TO RESET
+If user double-taps or double-clicks the center circle:
+
+Wheel snaps back to original upright position with a spring animation
+Spring: each frame move rotation 12% closer to 0 for 30 frames
+
+typescriptlet isSnapping = false
+let snapFrames = 0
+
+canvas.addEventListener('dblclick', (e) => {
+  const dist = getDistFromCenter(e)
+  if (dist < innerRadius) {
+    isSnapping = true
+    snapFrames = 0
+    physics.velocity = 0
+  }
+})
+
+// In physics loop:
+if (isSnapping) {
+  physics.rotation += (0 - physics.rotation) * 0.12
+  snapFrames++
+  if (snapFrames > 40 || Math.abs(physics.rotation) < 0.001) {
+    physics.rotation = 0
+    isSnapping = false
+  }
+}
+
+HAPTIC FEEDBACK (mobile)
+When a fast flick is detected on mobile trigger a brief vibration:
+typescriptif (navigator.vibrate && Math.abs(physics.velocity) > 0.08) {
+  navigator.vibrate(8)  // 8ms subtle tick
+}
+
+PETAL HOVER GLOW WHILE SPINNING
+Even while spinning if the cursor is near a petal it glows:
+
+Calculate which petal the cursor is currently over based on current rotation angle
+Extend that petal outward 8px
+White overlay 15% opacity
+Updates every frame so it tracks smoothly as the wheel turns under the cursor
+
+
+WHEEL DRAW FUNCTION
+Keep the existing teardrop petal shapes exactly as they are. Only change is passing physics.rotation as the rotation parameter:
+typescriptfunction drawWheel(rotation: number) {
+  ctx.clearRect(0, 0, canvas.width, canvas.height)
+
+  // Draw 8 petals back to front
+  for (let i = 7; i >= 0; i--) {
+    const angle = rotation + (i / 8) * Math.PI * 2
+    drawPetal(ctx, CX, CY, angle, DIMENSIONS[i].color, i === hoveredPetal)
+  }
+
+  // Draw labels
+  for (let i = 0; i < 8; i++) {
+    const angle = rotation + (i / 8) * Math.PI * 2
+    drawLabel(ctx, CX, CY, angle, DIMENSIONS[i].name)
+  }
+
+  // Draw center circle with speed-based opacity
+  const speed = Math.abs(physics.velocity)
+  const mOpacity = Math.max(0.55, 1 - speed * 8)
+  drawCenter(ctx, mOpacity)
+}
+
+PERFORMANCE
+
+Use requestAnimationFrame — never setInterval
+Cancel RAF on component unmount: cancelAnimationFrame(rafId)
+Only redraw when something changed (isDragging, velocity > threshold, or wobble active)
+Canvas size: match device pixel ratio for crisp rendering on retina screens:
+
+typescriptconst dpr = window.devicePixelRatio || 1
+canvas.width = 360 * dpr
+canvas.height = 360 * dpr
+canvas.style.width = '360px'
+canvas.style.height = '360px'
+ctx.scale(dpr, dpr)
+
+WHAT NOT TO CHANGE
+
+Do NOT modify any other page
+Do NOT modify the sidebar or nav
+Do NOT change the floating widget on other pages
+Do NOT change the theme system
+Do NOT change routing or auth
+Only the login page wheel gets the physics upgrade
